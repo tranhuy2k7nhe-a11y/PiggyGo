@@ -1,0 +1,53 @@
+HƯỚNG DẪN ĐƯA PIGGYGO LÊN MẠNG VÀ CÀI NHƯ ỨNG DỤNG
+=====================================================
+
+Trong thư mục này có:
+  index.html            trang PiggyGo
+  manifest.webmanifest  thông tin để cài thành ứng dụng
+  sw.js                 giúp chạy khi mất mạng
+  icons/                biểu tượng heo
+
+Bạn không cần cài thêm phần mềm nào. Chỉ cần một tài khoản GitHub miễn phí.
+
+PHẦN 1. ĐƯA LÊN GITHUB PAGES
+1. Vào https://github.com và đăng ký tài khoản (bỏ qua nếu đã có).
+2. Bấm dấu + ở góc phải trên, chọn "New repository".
+3. Đặt tên, ví dụ: piggygo. Chọn Public. Bấm "Create repository".
+4. Ở trang vừa mở, bấm liên kết "uploading an existing file".
+5. Giải nén file zip, rồi kéo thả TOÀN BỘ nội dung vào trang:
+   index.html, manifest.webmanifest, sw.js và thư mục icons.
+   Cần kéo cả thư mục icons, không chỉ các file lẻ.
+6. Bấm "Commit changes".
+7. Vào Settings -> Pages. Ở mục "Build and deployment":
+   Source chọn "Deploy from a branch", Branch chọn "main", thư mục "/ (root)", bấm Save.
+8. Đợi 1 đến 3 phút, tải lại trang Settings -> Pages sẽ thấy địa chỉ dạng:
+   https://TEN-CUA-BAN.github.io/piggygo/
+9. Mở địa chỉ đó để kiểm tra.
+
+Lưu ý: địa chỉ phải bắt đầu bằng https. Mở file index.html trực tiếp từ máy
+thì web chạy được nhưng KHÔNG cài được thành ứng dụng.
+
+PHẦN 2. CÀI LÊN THIẾT BỊ
+- Android (Chrome): bấm menu ba chấm, chọn "Cài đặt ứng dụng" hoặc "Thêm vào màn hình chính".
+- iPhone (Safari): bấm nút Chia sẻ, chọn "Thêm vào MH chính". Phải dùng Safari.
+- Máy tính (Chrome hoặc Edge): bấm biểu tượng cài đặt ở cuối thanh địa chỉ.
+
+PHẦN 3. SỬA VÀ CẬP NHẬT SAU NÀY
+1. Sửa file index.html (có thể sửa trực tiếp trên GitHub bằng biểu tượng cây bút).
+2. Mở sw.js, đổi 'piggygo-v1' thành 'piggygo-v2' (lần sau v3...). Bước này để
+   thiết bị cũ nhận bản mới.
+3. Bấm Commit. Đợi 1 đến 3 phút, mở lại ứng dụng, có thể cần mở 2 lần.
+
+PHẦN 4. DỮ LIỆU
+- Dữ liệu lưu trong trình duyệt của TỪNG thiết bị. Điện thoại và máy tính không tự đồng bộ.
+- Địa chỉ mới thì dữ liệu mới, vì vậy dữ liệu nhập trên file mở từ máy hoặc trên trang
+  xem thử sẽ không tự có ở địa chỉ GitHub.
+- Muốn chuyển dữ liệu: vào thẻ "Giới thiệu", bấm "Xuất dữ liệu" để tải file .json,
+  sang thiết bị hoặc địa chỉ mới bấm "Nhập dữ liệu" và chọn file đó.
+- Nên xuất dữ liệu định kỳ để sao lưu, vì xóa dữ liệu trình duyệt sẽ mất hết.
+
+PHẦN 5. GIỚI HẠN CẦN BIẾT
+- Nhắc giờ tiết kiệm chỉ chạy khi ứng dụng đang mở. Muốn nhắc khi đã đóng app
+  cần máy chủ gửi thông báo hoặc đóng gói bằng Capacitor.
+- Ảnh minh chứng lưu trong trình duyệt nên dung lượng có hạn.
+- Phông chữ lấy từ Google Fonts. Lần mở đầu cần mạng, sau đó máy sẽ nhớ.
