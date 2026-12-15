@@ -1,0 +1,135 @@
+PIGGYGO: BẬT ĐĂNG NHẬP VÀ TÀI KHOẢN RIÊNG (FIREBASE, MIỄN PHÍ)
+================================================================
+
+Gói này đã có sẵn mã đăng nhập trong index.html. Chỉ cần bạn tạo một dự án Firebase
+của riêng mình (bằng tài khoản Google) rồi dán 4 dòng cấu hình vào firebase-config.js.
+Khi firebase-config.js còn để trống, web chạy y như cũ và không hiện nút đăng nhập.
+
+Web làm được gì sau khi bật:
+- Nút "Đăng nhập" ở đầu trang: tạo tài khoản bằng email + mật khẩu, hoặc "Tiếp tục với Google".
+- Các hũ, lịch sử, huy hiệu và ảnh được lưu vào tài khoản, mở trên máy khác đăng nhập là thấy.
+- Không đăng nhập vẫn dùng bình thường như trước (dữ liệu nằm trên máy).
+- Mất mạng vẫn dùng được; có mạng lại thì tự đồng bộ.
+- Nếu máy và tài khoản có dữ liệu khác nhau, web hỏi bạn muốn giữ bản nào (có nút sao lưu trước).
+- Đăng xuất sẽ xóa dữ liệu khỏi máy đó (dữ liệu vẫn còn trong tài khoản).
+- Có "Xóa tài khoản" để xóa vĩnh viễn tài khoản và dữ liệu trên đám mây.
+
+----------------------------------------------------------------
+PHẦN 1. TẠO DỰ ÁN FIREBASE
+----------------------------------------------------------------
+1. Vào https://console.firebase.google.com và đăng nhập bằng tài khoản Google của bạn.
+2. Bấm "Create a project" (Tạo dự án). Đặt tên, ví dụ: piggygo.
+   Phần Google Analytics có thể tắt, web không cần.
+3. Khi dự án tạo xong, ở trang chủ dự án bấm biểu tượng web  </>  (Add app, Web).
+   - Đặt biệt danh, ví dụ: piggygo-web.
+   - KHÔNG tick "Firebase Hosting" (web của bạn đang chạy trên GitHub Pages).
+   - Bấm "Register app".
+4. Firebase hiện một khối có chữ firebaseConfig với các dòng apiKey, authDomain, projectId,
+   appId... Giữ trang này mở, sang Phần 2.
+
+----------------------------------------------------------------
+PHẦN 2. DÁN CẤU HÌNH VÀO WEB
+----------------------------------------------------------------
+Mở tệp firebase-config.js trong thư mục PiggyGo-PWA bằng Notepad.
+Dán 4 giá trị từ Firebase vào giữa các dấu nháy, giữ nguyên dấu nháy và dấu phẩy:
+
+  apiKey:     'dán apiKey vào đây',
+  authDomain: 'dán authDomain vào đây',
+  projectId:  'dán projectId vào đây',
+  appId:      'dán appId vào đây'
+
+Các dòng khác Firebase đưa (storageBucket, messagingSenderId...) web không cần.
+Lưu tệp lại.
+
+Lưu ý: apiKey của Firebase không phải mật khẩu, nó được thiết kế để nằm công khai trong web.
+Thứ bảo vệ dữ liệu của bạn là Security Rules ở Phần 5. Vì vậy Phần 5 là BẮT BUỘC.
+
+----------------------------------------------------------------
+PHẦN 3. BẬT CÁCH ĐĂNG NHẬP
+----------------------------------------------------------------
+Trong Firebase, mở mục Authentication (Xác thực) rồi bấm "Get started".
+Tab "Sign-in method" (Phương thức đăng nhập):
+1. Chọn "Email/Password" > bật Enable (chỉ bật ô đầu, không cần "Email link") > Save.
+2. Chọn "Google" > bật Enable > chọn email hỗ trợ của bạn > Save.
+
+Rồi thêm tên miền GitHub Pages của bạn vào danh sách được phép:
+1. Authentication > Settings (Cài đặt) > "Authorized domains" (Miền được ủy quyền).
+2. Bấm "Add domain" và nhập đúng:   tranhuy2k7nhe-a11y.github.io
+   (chỉ tên miền, không có https:// và không có đường dẫn phía sau)
+Thiếu bước này, web sẽ báo: "Tên miền của web này chưa được thêm vào Authorized domains".
+
+----------------------------------------------------------------
+PHẦN 4. TẠO CƠ SỞ DỮ LIỆU FIRESTORE
+----------------------------------------------------------------
+1. Trong Firebase mở "Firestore Database" > "Create database".
+2. Chọn phiên bản Standard.
+3. Vị trí (location): chọn gần Việt Nam, ví dụ asia-southeast1 (Singapore).
+   Vị trí không đổi được sau khi tạo.
+4. Chế độ bảo mật: chọn "Production mode" (KHÔNG chọn "Test mode", vì test mode cho
+   mọi người đọc và ghi dữ liệu của bạn).
+5. Bấm Create và đợi vài chục giây.
+
+----------------------------------------------------------------
+PHẦN 5. DÁN LUẬT BẢO MẬT (SECURITY RULES)
+----------------------------------------------------------------
+1. Trong Firestore Database mở tab "Rules".
+2. Xóa hết nội dung cũ, dán đúng đoạn sau:
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}
+
+3. Bấm "Publish". Ý nghĩa: mỗi người chỉ đọc và ghi được dữ liệu của chính tài khoản mình,
+   người chưa đăng nhập không đọc được gì.
+
+----------------------------------------------------------------
+PHẦN 6. ĐƯA LÊN GITHUB
+----------------------------------------------------------------
+1. Vào repository PiggyGo trên GitHub, mở thư mục PiggyGo-PWA.
+2. Bấm Add file > Upload files, kéo vào 3 tệp: index.html, sw.js, firebase-config.js
+   (tệp trùng tên sẽ được ghi đè). Bấm Commit changes.
+   Các tệp manifest.webmanifest và thư mục icons giữ nguyên, không cần tải lại.
+3. Đợi vài phút (có khi tới 10 phút) để GitHub Pages cập nhật.
+4. Mở https://tranhuy2k7nhe-a11y.github.io/PiggyGo/PiggyGo-PWA/ rồi tải lại trang.
+   Có thể phải mở 2 lần mới thấy nút "Đăng nhập", vì trình duyệt giữ bản cũ trong bộ nhớ đệm
+   rồi mới lấy bản mới. Nếu vẫn chưa thấy: bấm Ctrl+F5 (máy tính) hoặc đóng hẳn ứng dụng
+   rồi mở lại (điện thoại).
+
+----------------------------------------------------------------
+PHẦN 7. THỬ
+----------------------------------------------------------------
+1. Bấm "Đăng nhập" > tab "Tạo tài khoản" > nhập email và mật khẩu từ 8 ký tự > bấm tạo.
+2. Thấy "Đã đồng bộ lúc ..." nghĩa là xong.
+3. Kiểm tra: trong Firebase > Firestore Database > Data, sẽ có bộ sưu tập "users" chứa một
+   tài liệu có tên dài là mã tài khoản (uid). Bên trong có "img" chứa ảnh.
+4. Mở web bằng điện thoại hoặc trình duyệt khác, đăng nhập cùng tài khoản: các hũ hiện ra.
+
+----------------------------------------------------------------
+LỖI THƯỜNG GẶP
+----------------------------------------------------------------
+- "Tên miền của web này chưa được thêm vào Authorized domains": làm lại Phần 3, bước thêm miền.
+- "Cách đăng nhập này chưa được bật": làm lại Phần 3, bật Email/Password hoặc Google.
+- "Firestore chưa cho phép ghi dữ liệu": làm lại Phần 5 và nhớ bấm Publish.
+- "Trình duyệt đã chặn cửa sổ đăng nhập": cho phép cửa sổ bật lên, hoặc dùng email thay cho Google.
+- Không thấy nút Đăng nhập: kiểm tra firebase-config.js đã điền apiKey và projectId, đã tải lên GitHub,
+  rồi mở lại web 2 lần.
+- Đăng nhập Google khi đã cài web ra màn hình chính (đặc biệt iPhone) có thể không chạy.
+  Khi đó dùng email + mật khẩu (nên dùng cách này làm mặc định).
+- Quên mật khẩu: bấm "Quên mật khẩu?", nhập email vào ô Email trước, Firebase sẽ gửi thư đặt lại
+  (xem cả mục thư rác).
+
+----------------------------------------------------------------
+GIỚI HẠN CẦN BIẾT
+----------------------------------------------------------------
+- Gói miễn phí (Spark) của Firebase: Firestore lưu 1 GiB, 50.000 lượt đọc và 20.000 lượt ghi mỗi ngày.
+  Dùng cá nhân hoặc cho lớp học thì dư sức.
+- Ảnh được lưu trong Firestore (Cloud Storage cần gói trả phí). Mỗi ảnh phải nhỏ hơn khoảng 900 KB;
+  ảnh PiggyGo đã tự nén nên thường chỉ vài trăm KB. Ảnh quá lớn sẽ chỉ còn trên máy đã chụp.
+- Hai thiết bị sửa cùng lúc: web không tự trộn, mà hỏi bạn giữ bản nào.
+- Tài khoản và dữ liệu nằm trong dự án Firebase của bạn, chỉ bạn (chủ dự án) xem được trong Firebase
+  Console. Đừng lưu thông tin nhạy cảm trong tên hũ hay ghi chú nếu cho người khác dùng.

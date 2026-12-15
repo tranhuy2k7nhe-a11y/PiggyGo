@@ -20,7 +20,7 @@ PHẦN 1. ĐƯA LÊN GITHUB PAGES
 6. Bấm "Commit changes".
 7. Vào Settings -> Pages. Ở mục "Build and deployment":
    Source chọn "Deploy from a branch", Branch chọn "main", thư mục "/ (root)", bấm Save.
-8. Đợi 1 đến 3 phút, tải lại trang Settings -> Pages sẽ thấy địa chỉ dạng:
+8. Đợi vài phút (có khi tới 10 phút), tải lại trang Settings -> Pages sẽ thấy địa chỉ dạng:
    https://TEN-CUA-BAN.github.io/piggygo/
 9. Mở địa chỉ đó để kiểm tra.
 
@@ -36,7 +36,7 @@ PHẦN 3. SỬA VÀ CẬP NHẬT SAU NÀY
 1. Sửa file index.html (có thể sửa trực tiếp trên GitHub bằng biểu tượng cây bút).
 2. Mở sw.js, đổi 'piggygo-v1' thành 'piggygo-v2' (lần sau v3...). Bước này để
    thiết bị cũ nhận bản mới.
-3. Bấm Commit. Đợi 1 đến 3 phút, mở lại ứng dụng, có thể cần mở 2 lần.
+3. Bấm Commit. Đợi vài phút (có khi tới 10 phút), mở lại ứng dụng, có thể cần mở 2 lần.
 
 PHẦN 4. DỮ LIỆU
 - Dữ liệu lưu trong trình duyệt của TỪNG thiết bị. Điện thoại và máy tính không tự đồng bộ.
