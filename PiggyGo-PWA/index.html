@@ -99,7 +99,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:t
 .btn{display:inline-flex;align-items:center;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 16px;color:var(--fg);font-weight:600;text-decoration:none}.btn:hover{border-color:var(--accent)}.btn.go{background:var(--accent);border-color:var(--accent);color:var(--on)}
 #wardpig svg{height:auto}#ward{gap:8px}
 #acct[open]{display:grid;gap:12px}#acct h2,#acct p{margin:0}#acct .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}#acct button{width:100%}#acct .row button{flex:1 1 140px;width:auto}
-#acct details{border:1px solid var(--line);border-radius:10px;padding:10px 12px}#acct summary{cursor:pointer;font-weight:700}#acct details button{margin-top:10px}#acct [role=status]:empty{display:none}
+#acct details{border:1px solid var(--line);border-radius:10px;padding:10px 12px}#acct summary{cursor:pointer;font-weight:700}#acct details button{margin-top:10px}#acct [role=status]:empty{display:none}#acct .show{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:500}#acct form .main{margin-top:12px}#acct a{color:inherit;font-weight:700}
 /* Mục Nếp Việt, chuyến xuyên Việt */
 .tform{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;align-items:end}.tform .main{margin-top:14px}
 .list{list-style:none;margin:14px 0 0;padding:0}.list li{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.list label{display:flex;flex:1;gap:12px;align-items:center;margin:0;font-weight:500;min-height:44px}.list .g{flex:1}.list b{white-space:nowrap;font-variant-numeric:tabular-nums}.list button{padding:6px 12px}.list .done span{text-decoration:line-through;color:var(--muted)}
@@ -819,10 +819,10 @@ if(!FB||!FB.apiKey||!FB.projectId)return; // chưa cấu hình: web chạy như 
 const MK='piggygo-sync',BASE='https://www.gstatic.com/firebasejs/'+(CFG.sdkVersion||'13.5.0')+'/';
 const meta=()=>{try{return JSON.parse(localStorage.getItem(MK))||{}}catch(e){return{}}};
 const setMeta=o=>{try{localStorage.setItem(MK,JSON.stringify(Object.assign(meta(),o)))}catch(e){}};
-let sdk=null,user=null,busy=false,started=false,starting=false,timer=null,pending=null,view='in',msg='',stat='',lastSync=0,askOut=false,askDel=false,em='';
+let sdk=null,user=null,busy=false,started=false,starting=false,timer=null,pending=null,view='in',msg='',stat='',lastSync=0,askOut=false,askDel=false,em='',pwBusy=false;
 const btn=$('acctbtn'),box=$('acct'),note=$('fbnote');btn.hidden=false;if(note)note.hidden=false;
 
-const ERR={'auth/invalid-email':'Email không hợp lệ.','auth/missing-password':'Hãy nhập mật khẩu.','auth/weak-password':'Mật khẩu quá yếu, hãy dùng ít nhất 8 ký tự.','auth/email-already-in-use':'Email này đã có tài khoản. Hãy chuyển sang Đăng nhập.','auth/invalid-credential':'Sai email hoặc mật khẩu.','auth/wrong-password':'Sai email hoặc mật khẩu.','auth/user-not-found':'Sai email hoặc mật khẩu.','auth/too-many-requests':'Thử quá nhiều lần. Hãy đợi một lúc rồi thử lại.','auth/network-request-failed':'Không có kết nối mạng.','auth/popup-closed-by-user':'Bạn đã đóng cửa sổ đăng nhập.','auth/cancelled-popup-request':'Bạn đã đóng cửa sổ đăng nhập.','auth/popup-blocked':'Trình duyệt đã chặn cửa sổ đăng nhập. Hãy cho phép cửa sổ bật lên hoặc dùng email.','auth/unauthorized-domain':'Tên miền của web này chưa được thêm vào Authorized domains trong Firebase.','auth/operation-not-allowed':'Cách đăng nhập này chưa được bật trong Firebase (mục Authentication).','auth/user-disabled':'Tài khoản này đã bị vô hiệu hóa.','permission-denied':'Firestore chưa cho phép ghi dữ liệu. Hãy kiểm tra Security Rules.','unavailable':'Không kết nối được máy chủ. Thử lại sau.','offline':'Đang ngoại tuyến.'};
+const ERR={'auth/invalid-email':'Email không hợp lệ.','auth/missing-password':'Hãy nhập mật khẩu.','auth/weak-password':'Mật khẩu quá yếu, hãy dùng ít nhất 8 ký tự.','auth/email-already-in-use':'Email này đã có tài khoản. Hãy chuyển sang Đăng nhập.','auth/invalid-credential':'Sai email hoặc mật khẩu.','auth/wrong-password':'Sai email hoặc mật khẩu.','auth/user-not-found':'Sai email hoặc mật khẩu.','auth/too-many-requests':'Thử quá nhiều lần. Hãy đợi một lúc rồi thử lại.','auth/network-request-failed':'Không có kết nối mạng.','auth/popup-closed-by-user':'Bạn đã đóng cửa sổ đăng nhập.','auth/cancelled-popup-request':'Bạn đã đóng cửa sổ đăng nhập.','auth/popup-blocked':'Trình duyệt đã chặn cửa sổ đăng nhập. Hãy cho phép cửa sổ bật lên hoặc dùng email.','auth/unauthorized-domain':'Tên miền của web này chưa được thêm vào Authorized domains trong Firebase.','auth/operation-not-allowed':'Cách đăng nhập này chưa được bật trong Firebase (mục Authentication).','auth/password-does-not-meet-requirements':'Mật khẩu mới chưa đủ mạnh. Hãy thêm chữ hoa, số hoặc ký tự đặc biệt.','auth/user-token-expired':'Phiên đăng nhập đã hết hạn. Hãy đăng xuất rồi đăng nhập lại.','auth/user-disabled':'Tài khoản này đã bị vô hiệu hóa.','permission-denied':'Firestore chưa cho phép ghi dữ liệu. Hãy kiểm tra Security Rules.','unavailable':'Không kết nối được máy chủ. Thử lại sau.','offline':'Đang ngoại tuyến.'};
 const friendly=e=>ERR[e&&e.code]||('Có lỗi xảy ra'+(e&&e.code?' ('+e.code+')':'')+'.');
 
 /* Ảnh để riêng từng tài liệu vì mỗi tài liệu Firestore tối đa 1 MiB. */
@@ -898,14 +898,27 @@ clearTimeout(timer);timer=setTimeout(sync,2000);paint()};
 const statText=()=>stat==='sync'?'Đang đồng bộ…':stat==='ok'?'Đã đồng bộ lúc '+new Date(lastSync).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}):stat==='offline'?'Đang ngoại tuyến. Thay đổi sẽ được đồng bộ khi có mạng.':stat==='conf'?'Cần chọn bản dữ liệu muốn giữ.':'Chưa đồng bộ được.';
 const say=t=>{msg=t;const el=$('amsg');if(el)el.textContent=t};
 
+const hasPw=()=>!!user&&(user.providerData||[]).some(p=>p.providerId==='password');
+
 function html(){
 const m=meta();
 if(view==='conf'&&pending){let n='?';try{n=JSON.parse(pending.json).jars.length}catch(e){}
 return`<h2>Dữ liệu ở hai nơi khác nhau</h2><p>Trên máy này có <b>${(data.jars||[]).length}</b> hũ. Tài khoản của bạn đã có <b>${n}</b> hũ (cập nhật ${esc(new Date(pending.rev).toLocaleString('vi-VN'))}). Chọn bản muốn giữ, bản còn lại sẽ bị thay thế.</p>
 <div class="row" style="justify-content:flex-start"><button class="main" data-a="useCloud">Dùng dữ liệu của tài khoản</button><button data-a="useLocal">Dùng dữ liệu trên máy này</button></div>
 <button data-a="backup">Sao lưu bản trên máy trước</button><p class="muted" role="status" id="amsg">${esc(msg)}</p>`}
+if(user&&view==='pwok')return`<h2>Đã đổi mật khẩu</h2><p role="status">Từ giờ hãy dùng mật khẩu mới để đăng nhập. Các máy khác đang dùng tài khoản này sẽ phải đăng nhập lại.</p><button class="main" data-a="acct">Xong</button>`;
+if(user&&view==='pw')return`<h2>Đổi mật khẩu</h2>
+<form id="pform"><input type="email" autocomplete="username" value="${esc(user.email||'')}" readonly hidden>
+<label>Mật khẩu hiện tại<input id="pold" type="password" autocomplete="current-password" required></label>
+<label>Mật khẩu mới (ít nhất 8 ký tự)<input id="pnew" type="password" autocomplete="new-password" minlength="8" required></label>
+<label>Nhập lại mật khẩu mới<input id="pnew2" type="password" autocomplete="new-password" required></label>
+<label class="show"><input id="pshow" type="checkbox">Hiện mật khẩu</label>
+<p class="muted" role="status" id="amsg">${esc(msg)}</p>
+<button class="main" type="submit">Đổi mật khẩu</button></form>
+<button type="button" data-a="preset">Quên mật khẩu hiện tại?</button><button type="button" data-a="acct">Quay lại</button>`;
 if(user)return`<h2>Tài khoản</h2><p><b>${esc(user.email||'Tài khoản Google')}</b></p><p class="muted" role="status">${esc(statText())}</p>
 <div class="row" style="justify-content:flex-start"><button data-a="sync">Đồng bộ ngay</button><button data-a="out">${askOut?'Bấm lần nữa để đăng xuất':'Đăng xuất'}</button></div>
+${hasPw()?'<button data-a="pw">Đổi mật khẩu</button>':'<p class="muted">Bạn đăng nhập bằng Google nên mật khẩu do Google quản lý. <a href="https://myaccount.google.com/security" target="_blank" rel="noopener">Đổi mật khẩu Google</a></p>'}
 <details${askDel?' open':''}><summary>Xóa tài khoản</summary><p class="muted">Xóa vĩnh viễn tài khoản và toàn bộ dữ liệu trên đám mây. Dữ liệu trên máy này cũng bị xóa.</p><button data-a="del">${askDel?'Bấm lần nữa để xóa vĩnh viễn':'Xóa tài khoản và dữ liệu'}</button></details>
 <p class="muted" role="status" id="amsg">${esc(msg)}</p><button data-a="close">Đóng</button>`;
 const up=view==='up';
@@ -920,7 +933,8 @@ return`<h2>${up?'Tạo tài khoản':'Đăng nhập'}</h2><p class="muted">Đăn
 function paint(){
 const m=meta(),name=user?(user.email||'Google'):m.email||'';
 btn.textContent=name?''+(name.length>14?name.slice(0,13)+'…':name)+(stat==='conf'?' ⚠️':''):'Đăng nhập';
-if(box.open)box.innerHTML=html()}
+if(!box.open||box.querySelector('form')&&box.dataset.view===view)return; // đang gõ trong biểu mẫu thì không vẽ lại, kẻo mất chữ
+box.dataset.view=view;box.innerHTML=html()}
 
 async function doAuth(k){
 const e=$('aem').value.trim(),p=$('apw').value;em=e;
@@ -936,6 +950,24 @@ async function reset(){
 const e=($('aem')||{}).value||em;
 if(!e||!e.trim()){say('Hãy nhập email của bạn vào ô bên trên.');return}
 try{if(!sdk)await load();await sdk.AU.sendPasswordResetEmail(sdk.auth,e.trim());say('Nếu email này đã có tài khoản, một thư đặt lại mật khẩu đã được gửi. Hãy kiểm tra cả mục thư rác.')}catch(x){say(friendly(x))}}
+
+async function changePw(){
+if(pwBusy||!user)return;
+const u=user,o=$('pold').value,n=$('pnew').value;
+if(!o||!n){say('Hãy nhập đủ các ô mật khẩu.');return}
+if(n.length<8){say('Mật khẩu mới cần ít nhất 8 ký tự.');return}
+if(n!==$('pnew2').value){say('Hai ô mật khẩu mới chưa giống nhau.');return}
+if(n===o){say('Mật khẩu mới phải khác mật khẩu hiện tại.');return}
+const b=$('pform').querySelector('[type=submit]');pwBusy=b.disabled=true;say('Đang đổi mật khẩu…');
+try{const AU=sdk.AU;
+await AU.reauthenticateWithCredential(u,AU.EmailAuthProvider.credential(u.email,o));
+await AU.updatePassword(u,n);
+msg='';if(view!=='conf')view='pwok';paint()
+}catch(x){say(['auth/invalid-credential','auth/wrong-password'].includes(x&&x.code)?'Mật khẩu hiện tại chưa đúng.':friendly(x))}
+finally{pwBusy=b.disabled=false}}
+
+async function resetMine(){
+try{await sdk.AU.sendPasswordResetEmail(sdk.auth,user.email);say('Đã gửi thư đặt lại mật khẩu tới '+user.email+'. Hãy kiểm tra cả mục thư rác.')}catch(x){say(friendly(x))}}
 
 const wipe=async()=>{gone=true;try{localStorage.removeItem(KEY);localStorage.removeItem(MK)}catch(e){}try{await store('readwrite',s=>{s.clear()})}catch(e){}};
 async function out(){
@@ -959,25 +991,28 @@ pending=null;view='acct';stat='';await sync(true)}
 box.addEventListener('click',async e=>{
 const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
 if(a==='close')box.close();
-else if(a==='tab-in'||a==='tab-up'){const f=$('aem');if(f)em=f.value;view=a==='tab-up'?'up':'in';msg='';paint()}
+else if(a==='tab-in'||a==='tab-up'){const f=$('aem');if(f)em=f.value;view=a==='tab-up'?'up':'in';say('');paint()}
 else if(a==='g')doAuth('g');
 else if(a==='reset')reset();
+else if(a==='pw'||a==='acct'){view=a;askOut=askDel=false;msg='';paint();if(a==='pw')$('pold').focus()}
+else if(a==='preset')resetMine();
 else if(a==='sync')sync(true);
 else if(a==='out')out();
 else if(a==='del')del();
 else if(a==='backup')$('bexp').click();
 else if(a==='useCloud'){try{await pull(pending)}catch(x){say(friendly(x))}}
 else if(a==='useLocal'){try{await useLocal()}catch(x){say(friendly(x))}}});
-box.addEventListener('submit',e=>{if(e.target.id==='aform'){e.preventDefault();doAuth(view==='up'?'up':'in')}});
+box.addEventListener('submit',e=>{if(e.target.id==='aform'){e.preventDefault();doAuth(view==='up'?'up':'in')}else if(e.target.id==='pform'){e.preventDefault();changePw()}});
+box.addEventListener('change',e=>{if(e.target.id==='pshow')['pold','pnew','pnew2'].forEach(i=>{$(i).type=e.target.checked?'text':'password'})});
 box.addEventListener('input',e=>{if(e.target.id==='aem')em=e.target.value});
-btn.onclick=()=>{start();if(!(view==='conf'&&pending))view=user?'acct':(view==='up'?'up':'in');askOut=askDel=false;msg='';if(!box.open)box.showModal();paint()};
+btn.onclick=()=>{start();if(!(view==='conf'&&pending))view=user?'acct':(view==='up'?'up':'in');askOut=askDel=false;msg='';box.innerHTML='';if(!box.open)box.showModal();paint()};
 
 function start(){
 if(started||starting)return;starting=true;
 load().then(()=>{started=true;
 sdk.AU.onAuthStateChanged(sdk.auth,u=>{user=u;askOut=askDel=false;
 if(u){setMeta({email:u.email||'Google'});if(view!=='conf')view='acct';paint();sync()}
-else{setMeta({email:''});if(view==='acct'||view==='conf')view='in';stat='';paint()}})
+else{setMeta({email:''});if(view!=='up')view='in';stat='';paint()}})
 }).catch(()=>{stat='offline';paint()}).finally(()=>{starting=false})}
 addEventListener('online',()=>{if(!started){if(meta().email)start()}else sync()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&user&&Date.now()-lastSync>30000)sync()});
