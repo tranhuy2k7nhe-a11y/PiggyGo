@@ -1,5 +1,5 @@
 // Đổi số phiên bản mỗi lần sửa web để máy người dùng nhận bản mới.
-const CACHE = 'piggygo-v13';
+const CACHE = 'piggygo-v14';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
