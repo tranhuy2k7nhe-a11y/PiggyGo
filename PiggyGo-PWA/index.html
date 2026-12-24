@@ -148,7 +148,8 @@ header h1{font-size:1.45rem}header .hbtns button{padding-inline:12px;font-size:.
 <h3>Vấn đề</h3><p>Có mục tiêu nhưng không biết mỗi ngày cần để dành bao nhiêu, và dễ bỏ cuộc giữa chừng.</p>
 <h3>Giải pháp</h3><p>Mỗi mục tiêu là một chiếc hũ. Web tính số tiền cần, vẽ tiến độ và tạo động lực bằng chú heo.</p>
 <h3>Cách dùng</h3><ol><li>Tạo hũ với số tiền cần đạt và hạn.</li><li>Có thêm tiền thì “Cho heo ăn”, cần lấy ra thì “Mổ heo”.</li><li>Xem biểu đồ, chăm heo và nhận huy hiệu.</li></ol>
-<h3>Công nghệ</h3><p>HTML, CSS, JavaScript, SVG và localStorage.<span id="fbnote" hidden> Tài khoản đồng bộ (tùy chọn) dùng Firebase của Google.</span></p><button id="again">Xem lại hướng dẫn</button>
+<h3>Công nghệ</h3><p>HTML, CSS, JavaScript, SVG, localStorage và IndexedDB.<span id="fbnote" hidden> Tài khoản đồng bộ (tùy chọn) dùng Firebase của Google.</span></p><button id="again">Xem lại hướng dẫn</button>
+<h3>Dung lượng lưu trữ</h3><p class="muted" id="space">Đang tính…</p>
 <h3>Sao lưu dữ liệu</h3><p class="muted">Tải dữ liệu về máy để chuyển thiết bị hoặc phòng khi xóa trình duyệt.</p>
 <div class="row" style="justify-content:flex-start"><button id="bexp">Xuất dữ liệu</button><button id="bimp">Nhập dữ liệu</button></div>
 <input id="bfile" type="file" accept="application/json,.json" hidden><p class="muted" id="bmsg" role="status"></p></section></div>
@@ -189,8 +190,46 @@ const ago=n=>iso(plus(-n));
 [[1000000,1500000,2200000,3000000],[500000,1200000,2000000,2400000],[200000,400000,650000,800000]].forEach((v,i)=>data.jars[i].hist=v.map((x,k)=>[ago([21,14,7,1][k]),x]));
 data.days=[ago(3),ago(2),ago(1)];
 data.tx=data.jars.flatMap((j,i)=>j.hist.slice(1).map((h,k)=>({id:i*10+k+1,jar:j.id,name:j.name,d:h[0],amt:h[1]-j.hist[k][1],type:'in',ex:true})));
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.jars))data=s}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){return false}if(window.cloudChanged)try{window.cloudChanged()}catch(e){}return true};
+let loaded=false;
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.jars)){data=s;loaded=true}}catch(e){}
+/* ===== Kho ảnh =====
+localStorage chỉ chứa được khoảng 5 MB nên chỉ giữ phần chữ (hũ, ghi chép, sổ). Ảnh nằm trong IndexedDB, nơi trình duyệt cho dùng rộng hơn nhiều.
+Trong bộ nhớ, ảnh luôn là chuỗi data:. Khi ghi xuống localStorage, ảnh nào ĐÃ nằm chắc trong kho thì thay bằng mã "idb:…", ảnh chưa kịp vào kho vẫn ghi nguyên.
+Trình duyệt không có IndexedDB thì mọi thứ chạy như cũ. */
+const isImg=v=>typeof v==='string'&&v.startsWith('data:'),isRef=v=>typeof v==='string'&&v.startsWith('idb:'),pic=v=>isRef(v)?'':v||'';
+const hash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)+'.'+s.length.toString(36)};
+const slots=d=>[...(d.jars||[]).map(o=>[o,'photo','j_']),...(d.proofs||[]).map(o=>[o,'img','p_'])];
+const keys=new WeakMap(),inDb=new Set();
+const keyOf=(o,f,pre)=>{const v=o[f];if(isRef(v))return v.slice(4);const c=keys.get(o);if(c&&c.v===v)return c.k;const k=pre+o.id+'_'+hash(v);keys.set(o,{v,k});return k};
+function pack(d){const slim=(l,f,pre)=>l&&l.map(o=>{if(!isImg(o[f]))return o;const k=keyOf(o,f,pre);return inDb.has(k)?{...o,[f]:'idb:'+k}:o});
+return JSON.stringify({...d,jars:slim(d.jars,'photo','j_'),proofs:slim(d.proofs,'img','p_')})}
+let idb=null,gone=false;
+const openIdb=()=>idb||(idb=new Promise((ok,no)=>{setTimeout(()=>no(Error('timeout')),5000);const q=indexedDB.open('piggygo',1);q.onupgradeneeded=()=>q.result.createObjectStore('img');q.onerror=()=>no(q.error);
+q.onsuccess=()=>{const d=q.result;d.onversionchange=()=>{d.close();idb=null};d.onclose=()=>{idb=null};ok(d)}}).catch(e=>{idb=null;throw e}));
+async function store(mode,fn){const d=await openIdb();return new Promise((ok,no)=>{const t=d.transaction('img',mode),out=fn(t.objectStore('img'));t.oncomplete=()=>ok(out&&out.result);t.onabort=t.onerror=()=>no(t.error)})}
+/* Đưa ảnh của d vào kho; ảnh nào không vào được thì vẫn nằm trong localStorage như trước. */
+async function keep(d){try{const now=new Set(await store('readonly',s=>s.getAllKeys()));inDb.clear();now.forEach(k=>inDb.add(k));
+for(const[o,f,pre]of slots(d)){const v=o[f];if(!isImg(v))continue;const k=keyOf(o,f,pre);if(inDb.has(k))continue;await store('readwrite',s=>s.put(v,k));inDb.add(k)}}catch(e){}}
+/* Lấy ảnh từ kho trả lại vào data. Trả về true nếu có ảnh vừa được nạp. */
+async function fill(){let any=false;for(const[o,f]of slots(data)){const v=o[f];if(!isRef(v))continue;const k=v.slice(4);
+try{const img=await store('readonly',s=>s.get(k));if(isImg(img)&&o[f]===v){o[f]=img;keys.set(o,{v:img,k});inDb.add(k);any=true}}catch(e){}}return any}
+const write=()=>{if(gone)return false;try{localStorage.setItem(KEY,pack(data));return true}catch(e){return false}};
+let moving=null,again=false;
+function settle(){if(moving){again=true;return moving}
+return moving=(async()=>{do{again=false;await fill();await keep(data);if(!data.sample||loaded)write()}while(again);space()})().finally(()=>{moving=null})}
+const save=()=>{if(!write())return false;loaded=true;settle();if(!data.sample)askPersist();if(window.cloudChanged)try{window.cloudChanged()}catch(e){}return true};
+/* Xin trình duyệt đừng tự dọn dữ liệu khi máy gần đầy. */
+let asked=false;
+function askPersist(){if(asked)return;asked=true;try{navigator.storage.persist().catch(()=>{})}catch(e){}}
+const size=n=>n>=1073741824?(n/1073741824).toLocaleString('vi-VN',{maximumFractionDigits:1})+' GB':n>=1048576?(n/1048576).toLocaleString('vi-VN',{maximumFractionDigits:1})+' MB':Math.ceil(n/1024)+' KB';
+async function space(){const el=$('space');if(!el)return;const imgs=slots(data).filter(([o,f])=>isImg(o[f])),used=imgs.reduce((a,[o,f])=>a+o[f].length,0)+(localStorage.getItem(KEY)||'').length;
+let max=0;try{if(inDb.size||await openIdb())max=(await navigator.storage.estimate()).quota||0}catch(e){}
+el.textContent=`Đang lưu ${imgs.length} ảnh, dùng khoảng ${size(used)}.`+(max?` Trình duyệt trên máy này cho web dùng tới khoảng ${size(max)}.`:'')}
+/* Khi mở web: nạp ảnh, chuyển ảnh cũ sang kho, rồi dọn ảnh không còn hũ hay album nào dùng. */
+const picsReady=(async()=>{if(!loaded)return space();const got=await fill();if(got){render();if(!$('t-play').hidden)album()}
+await settle();
+try{const d=JSON.parse(localStorage.getItem(KEY));if(!d||!Array.isArray(d.jars))return;const used=new Set(slots(d).filter(([o,f])=>o[f]).map(x=>keyOf(...x)));
+const old=(await store('readonly',s=>s.getAllKeys())).filter(k=>!used.has(k));if(old.length)await store('readwrite',s=>{old.forEach(k=>s.delete(k))})}catch(e){}})().catch(()=>{});
 const pct=j=>Math.min(100,Math.floor(j.saved/j.target*100));
 const daysLeft=j=>Math.round((new Date(j.date+'T00:00:00')-today())/864e5);
 
@@ -288,7 +327,7 @@ ${rem?`<div class="band"><h2>Tính thử</h2><div class="cols">
 <section class="card"><h3>Quy đổi đời thường</h3><label>Mỗi ngày bớt<select id="item"><option value="30000">1 ly trà sữa (30.000đ)</option><option value="25000">1 ly cà phê (25.000đ)</option><option value="15000">1 gói bánh snack (15.000đ)</option></select></label><p id="swap"></p></section>
 <section class="card"><h3>Độ khả thi</h3><label>Thu nhập mỗi tháng (đ)<input id="income" inputmode="numeric" placeholder="Ví dụ: 5.000.000" value="${data.income?data.income.toLocaleString('vi-VN'):''}"></label><p id="rate" aria-live="polite"></p></section></div></div>`:''}
 <div class="pad">${trip(j)}</div><div class="band"><h2>Nhìn lại hũ này</h2><div class="split"><section class="card"><h3>Biểu đồ</h3>${chart(j)}</section>
-<section class="card center"><h3 style="justify-self:start">Ảnh mục tiêu</h3><div class="photo">${j.photo?`<img alt="Ảnh mục tiêu" src="${esc(j.photo)}" style="filter:blur(${(100-p)*.18}px)">`:`<span style="filter:blur(${(100-p)*.08}px)">${esc(j.icon)}</span>`}</div><p class="muted">Rõ ${p}%. ${j.photo?'':'Bấm “Sửa” để thêm ảnh của bạn.'}</p></section></div>
+<section class="card center"><h3 style="justify-self:start">Ảnh mục tiêu</h3><div class="photo">${pic(j.photo)?`<img alt="Ảnh mục tiêu" src="${esc(j.photo)}" style="filter:blur(${(100-p)*.18}px)">`:`<span style="filter:blur(${(100-p)*.08}px)">${esc(j.icon)}</span>`}</div><p class="muted">Rõ ${p}%. ${j.photo?'':'Bấm “Sửa” để thêm ảnh của bạn.'}</p></section></div>
 ${streakCard()}
 <section class="card"><h3 style="margin-bottom:10px">Huy hiệu của hũ</h3><div class="badges">${[[25,'🌱','Nảy mầm'],[50,'⭐','Nửa đường'],[75,'🚀','Tăng tốc'],[100,'🏆','Về đích']].map(([m,i,t])=>`<div class="badge ${p>=m?'on':''}"><b>${i}</b>${t}<br>${m}%</div>`).join('')}</div></section></div>`;
 document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{$('tamt').value=(num($('tamt').value)+ +b.dataset.q).toLocaleString('vi-VN')});
@@ -434,7 +473,7 @@ function album(){movieState();const l=proofs(),a=albumStreak(),next=ALBUM_MARKS.
 l.slice().sort((x,y)=>y.id-x.id).forEach(x=>(days[iso(new Date(x.id))]||(days[iso(new Date(x.id))]=[])).push(x));
 const head=`<p><span class="pill">🔥 Chuỗi album ${a.now} ngày</span> · Kỷ lục: <b>${a.best} ngày</b></p><p class="muted">${a.done?'Hôm nay đã có ảnh.':'Hôm nay chưa có ảnh, gửi một tấm để giữ chuỗi.'}${next?` Còn ${next[0]-a.now} ngày đến mốc “${next[2]}”.`:''}</p><div class="marks">${ALBUM_MARKS.map(([n,i,t])=>`<div class="badge ${a.best>=n?'on':''}"><b>${i}</b>${t}<br>${n} ngày</div>`).join('')}</div>`;
 const pick=$('aday').value;
-const body=Object.keys(days).filter(d=>!pick||d===pick).map(d=>`<h3 class="day">${d===iso(today())?'Hôm nay, ':''}${new Date(d+'T00:00:00').toLocaleDateString('vi-VN')} <span class="muted">(${days[d].length} ảnh)</span></h3><div class="album">${days[d].map(x=>`<figure><button class="thumb" data-view="${x.id}" aria-label="Xem ảnh lớn"><img alt="Minh chứng: ${esc(x.task)}" src="${esc(x.img)}"></button><figcaption><b>${esc(x.task)}</b><br><span class="muted">${new Date(x.id).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}</span><br><button data-rm="${x.id}">Xóa</button></figcaption></figure>`).join('')}</div>`).join('');
+const body=Object.keys(days).filter(d=>!pick||d===pick).map(d=>`<h3 class="day">${d===iso(today())?'Hôm nay, ':''}${new Date(d+'T00:00:00').toLocaleDateString('vi-VN')} <span class="muted">(${days[d].length} ảnh)</span></h3><div class="album">${days[d].map(x=>`<figure><button class="thumb" data-view="${x.id}" aria-label="Xem ảnh lớn"><img alt="Minh chứng: ${esc(x.task)}" loading="lazy" src="${esc(pic(x.img))}"></button><figcaption><b>${esc(x.task)}</b><br><span class="muted">${new Date(x.id).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}</span><br><button data-rm="${x.id}">Xóa</button></figcaption></figure>`).join('')}</div>`).join('');
 $('album').innerHTML=head+(body||(pick&&l.length?'<p class="muted">Ngày này chưa có ảnh.</p>':'<p class="muted">Chưa có ảnh. Quay một thử thách, làm xong rồi gửi ảnh vào đây.</p>'))}
 let seen=0,shown=[];
 let filming=false;
@@ -462,14 +501,14 @@ if(location.protocol==='file:'){const a=$('vdown');a.href=URL.createObjectURL(ne
 else msg+=' Muốn tải video, hãy mở file PiggyGo.html trên máy.'}
 filming=false;movieState();$('vstat').textContent=msg}
 catch(e){filming=false;movieState();$('vstat').textContent='Không tạo được video trên trình duyệt này.'}};
-function view(i){seen=i;const x=shown[i];$('vimg').src=x.img;$('vimg').alt='Minh chứng: '+x.task;$('vtask').textContent=x.task;$('vinfo').textContent=`${new Date(x.id).toLocaleString('vi-VN')} · Ảnh ${i+1}/${shown.length}`;$('vprev').disabled=i===0;$('vnext').disabled=i===shown.length-1}
+function view(i){seen=i;const x=shown[i];$('vimg').src=pic(x.img);$('vimg').alt='Minh chứng: '+x.task;$('vtask').textContent=x.task;$('vinfo').textContent=`${new Date(x.id).toLocaleString('vi-VN')} · Ảnh ${i+1}/${shown.length}`;$('vprev').disabled=i===0;$('vnext').disabled=i===shown.length-1}
 $('aday').onchange=album;$('aall').onclick=()=>{$('aday').value='';album()};
 $('vprev').onclick=()=>{if(seen>0)view(seen-1)};$('vnext').onclick=()=>{if(seen<shown.length-1)view(seen+1)};$('vclose').onclick=()=>$('view').close();
 $('view').onkeydown=e=>{if(e.key==='ArrowLeft')$('vprev').click();if(e.key==='ArrowRight')$('vnext').click()};
 $('proof').onchange=e=>{const f=e.target.files[0],task=data.task;if(!f||!task)return;const was=albumStreak().best;const u=URL.createObjectURL(f),im=new Image();
 im.onload=()=>{const k=Math.min(1,480/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
 proofs().push({id:Date.now(),task,img:c.toDataURL('image/jpeg',.7)});data.task='';
-if(!save()){proofs().pop();data.task=task;$('pmsg').textContent='Bộ nhớ trình duyệt đã đầy. Hãy xóa bớt ảnh cũ rồi thử lại.'}else{const got=ALBUM_MARKS.filter(m=>m[0]>was&&m[0]<=albumStreak().best).pop();$('pmsg').textContent='Đã lưu minh chứng. Giỏi quá! 🎉'+(got?` Mở khóa mốc album ${got[1]} ${got[2]}!`:'');confetti()}
+if(!save()){proofs().pop();data.task=task;$('pmsg').textContent='Máy đã hết chỗ lưu. Hãy xóa bớt ảnh cũ rồi thử lại.'}else{const got=ALBUM_MARKS.filter(m=>m[0]>was&&m[0]<=albumStreak().best).pop();$('pmsg').textContent='Đã lưu minh chứng. Giỏi quá! 🎉'+(got?` Mở khóa mốc album ${got[1]} ${got[2]}!`:'');confetti()}
 e.target.value='';showTask();album();ward()};
 im.onerror=()=>{$('pmsg').textContent='Không đọc được ảnh. Hãy chọn tệp JPG hoặc PNG.';e.target.value=''};im.src=u};
 $('album').onclick=e=>{const v=e.target.closest('[data-view]');if(v){const pick=$('aday').value;shown=proofs().filter(x=>!pick||iso(new Date(x.id))===pick).sort((a,b)=>b.id-a.id);view(shown.findIndex(x=>x.id==v.dataset.view));$('view').showModal();return}const b=e.target.closest('[data-rm]');if(!b)return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Bấm lần nữa';return}data.proofs=proofs().filter(x=>x.id!=b.dataset.rm);save();album();ward();render()};
@@ -526,10 +565,10 @@ const start=performance.now();
 (function step(t){g.clearRect(0,0,c.width,c.height);if(t-start>3500)return;
 for(const b of bits){b.x+=b.vx;b.y+=b.vy;b.a+=.1;g.save();g.translate(b.x,b.y);g.rotate(b.a);g.fillStyle=b.col;g.fillRect(-4,-6,8,12);g.restore()}
 raf=requestAnimationFrame(step)})(start)}
-$('bexp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='PiggyGo-'+iso(today())+'.json';document.body.appendChild(a);a.click();a.remove();$('bmsg').textContent='Đã tạo file sao lưu.'};
+$('bexp').onclick=async()=>{await picsReady;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='PiggyGo-'+iso(today())+'.json';document.body.appendChild(a);a.click();a.remove();$('bmsg').textContent='Đã tạo file sao lưu.'};
 $('bimp').onclick=()=>$('bfile').click();
 $('bfile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
-r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||!Array.isArray(o.jars))throw 0;o.sample=false;data=o;if(!save())throw 1;$('bmsg').textContent='Đã nhập dữ liệu, đang tải lại…';setTimeout(()=>location.reload(),600)}catch(x){$('bmsg').textContent='File không hợp lệ hoặc trình duyệt không lưu được.'}};
+r.onload=async()=>{const old=data;try{const o=JSON.parse(r.result);if(!o||!Array.isArray(o.jars))throw 0;o.sample=false;await picsReady;$('bmsg').textContent='Đang nhập dữ liệu…';await keep(o);data=o;if(!save())throw 1;await settle();$('bmsg').textContent='Đã nhập dữ liệu, đang tải lại…';setTimeout(()=>location.reload(),600)}catch(x){data=old;$('bmsg').textContent='File không hợp lệ hoặc trình duyệt không lưu được.'}};
 r.onerror=()=>{$('bmsg').textContent='Không đọc được file.'};r.readAsText(f);e.target.value=''};
 
 /* ===== Cảnh ba miền, vẽ bằng SVG rồi in lại bằng một dải màu đỏ và kem ===== */
@@ -623,11 +662,10 @@ const ERR={'auth/invalid-email':'Email không hợp lệ.','auth/missing-passwor
 const friendly=e=>ERR[e&&e.code]||('Có lỗi xảy ra'+(e&&e.code?' ('+e.code+')':'')+'.');
 
 /* Ảnh để riêng từng tài liệu vì mỗi tài liệu Firestore tối đa 1 MiB. */
-const hash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)+'.'+s.length.toString(36)};
-function split(d){const o=JSON.parse(JSON.stringify(d)),imgs={};
-(o.jars||[]).forEach(j=>{if(j.photo&&String(j.photo).startsWith('data:')){const k=('j_'+j.id).replace(/[^\w-]/g,'_');imgs[k]=j.photo;j.photo='@'+k}});
-(o.proofs||[]).forEach(p=>{if(p.img&&String(p.img).startsWith('data:')){const k=('p_'+p.id).replace(/[^\w-]/g,'_');imgs[k]=p.img;p.img='@'+k}});
-return{json:JSON.stringify(o),imgs}}
+function split(d){const o=JSON.parse(JSON.stringify(d)),imgs={},lost=new Set(); // lost: ảnh máy này không đọc được, giữ nguyên bản trên đám mây
+(o.jars||[]).forEach(j=>{if(j.photo&&String(j.photo).startsWith('data:')){const k=('j_'+j.id).replace(/[^\w-]/g,'_');imgs[k]=j.photo;j.photo='@'+k}else if(isRef(j.photo)){const k=('j_'+j.id).replace(/[^\w-]/g,'_');lost.add(k);j.photo='@'+k}});
+(o.proofs||[]).forEach(p=>{if(p.img&&String(p.img).startsWith('data:')){const k=('p_'+p.id).replace(/[^\w-]/g,'_');imgs[k]=p.img;p.img='@'+k}else if(isRef(p.img)){const k=('p_'+p.id).replace(/[^\w-]/g,'_');lost.add(k);p.img='@'+k}});
+return{json:JSON.stringify(o),imgs,lost}}
 function join(json,imgs){const o=JSON.parse(json);
 (o.jars||[]).forEach(j=>{if(j.photo&&j.photo[0]==='@')j.photo=imgs[j.photo.slice(1)]||''});
 if(o.proofs)o.proofs=o.proofs.filter(p=>{if(p.img&&p.img[0]==='@')p.img=imgs[p.img.slice(1)]||'';return p.img});
@@ -641,7 +679,8 @@ return sdk={AU,FS,auth:AU.getAuth(app),db:FS.getFirestore(app)}}
 const D=(...p)=>sdk.FS.doc(sdk.db,...p),C=(...p)=>sdk.FS.collection(sdk.db,...p);
 
 async function push(){
-const FS=sdk.FS,uid=user.uid,m=meta(),rev=m.rev||Date.now(),{json,imgs}=split(data);
+await picsReady;
+const FS=sdk.FS,uid=user.uid,m=meta(),rev=m.rev||Date.now(),{json,imgs,lost}=split(data);
 const cur=await FS.getDoc(D('users',uid));
 if(cur.exists()&&cur.data().rev!==m.base){pending=cur.data();return false}
 let hs=m.h;
@@ -649,7 +688,7 @@ if(!hs){hs={};(await FS.getDocs(C('users',uid,'img'))).forEach(s=>{hs[s.id]=s.da
 for(const k of Object.keys(imgs)){const h=hash(imgs[k]);if(hs[k]===h)continue;
 if(imgs[k].length>900000)continue; // ảnh quá lớn cho một tài liệu
 await FS.setDoc(D('users',uid,'img',k),{d:imgs[k],h,t:Date.now()});hs[k]=h}
-for(const k of Object.keys(hs))if(!(k in imgs)){await FS.deleteDoc(D('users',uid,'img',k));delete hs[k]}
+for(const k of Object.keys(hs))if(!(k in imgs)&&!lost.has(k)){await FS.deleteDoc(D('users',uid,'img',k));delete hs[k]}
 await FS.setDoc(D('users',uid),{json,rev,v:1});
 setMeta({base:rev,h:hs,dirty:meta().rev!==rev});
 return true}
@@ -658,7 +697,8 @@ async function pull(c){
 const FS=sdk.FS,imgs={},hs={};
 (await FS.getDocs(C('users',user.uid,'img'))).forEach(s=>{const v=s.data();imgs[s.id]=v.d;hs[s.id]=v.h});
 const o=join(c.json,imgs);o.sample=false;
-localStorage.setItem(KEY,JSON.stringify(o));data=o;
+await picsReady;await keep(o);
+localStorage.setItem(KEY,pack(o));data=o;await settle();
 setMeta({uid:user.uid,base:c.rev,rev:c.rev,dirty:false,h:hs});
 pending=null;location.reload()}
 
@@ -733,11 +773,11 @@ const e=($('aem')||{}).value||em;
 if(!e||!e.trim()){say('Hãy nhập email của bạn vào ô bên trên.');return}
 try{if(!sdk)await load();await sdk.AU.sendPasswordResetEmail(sdk.auth,e.trim());say('Nếu email này đã có tài khoản, một thư đặt lại mật khẩu đã được gửi. Hãy kiểm tra cả mục thư rác.')}catch(x){say(friendly(x))}}
 
-const wipe=()=>{try{localStorage.removeItem(KEY);localStorage.removeItem(MK)}catch(e){}};
+const wipe=async()=>{gone=true;try{localStorage.removeItem(KEY);localStorage.removeItem(MK)}catch(e){}try{await store('readwrite',s=>{s.clear()})}catch(e){}};
 async function out(){
 if(meta().dirty){await sync();if(meta().dirty&&!askOut){askOut=true;say('Còn thay đổi chưa đồng bộ lên tài khoản. Đăng xuất bây giờ sẽ làm mất chúng. Bấm lần nữa để vẫn đăng xuất.');paint();return}}
 try{await sdk.AU.signOut(sdk.auth)}catch(e){}
-wipe();location.reload()}
+await wipe();location.reload()}
 
 async function del(){
 if(!askDel){askDel=true;say('Việc này không thể hoàn tác. Bấm lần nữa để xóa vĩnh viễn.');paint();return}
@@ -746,7 +786,7 @@ if(!(Date.now()-t<240000)){askDel=false;say('Vì lý do bảo mật, hãy đăng
 try{const FS=sdk.FS,uid=user.uid;
 const s=await FS.getDocs(C('users',uid,'img'));for(const d of s.docs)await FS.deleteDoc(d.ref);
 await FS.deleteDoc(D('users',uid));await sdk.AU.deleteUser(user);
-wipe();location.reload()}catch(x){askDel=false;say(friendly(x));paint()}}
+await wipe();location.reload()}catch(x){askDel=false;say(friendly(x));paint()}}
 
 async function useLocal(){
 setMeta({uid:user.uid,base:pending.rev,rev:Math.max(Date.now(),(meta().rev||0)+1),dirty:true,h:null});
