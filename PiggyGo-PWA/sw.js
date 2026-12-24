@@ -27,3 +27,9 @@ self.addEventListener('fetch', e => {
     return res;
   }).catch(() => e.request.mode === 'navigate' ? caches.match('./index.html') : Response.error())));
 });
+
+// Bấm vào thông báo thì quay lại PiggyGo đang mở, hoặc mở mới.
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window' }).then(list => list.length ? list[0].focus() : self.clients.openWindow('./index.html')));
+});
