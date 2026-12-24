@@ -79,14 +79,52 @@ PHẦN 5. DÁN LUẬT BẢO MẬT (SECURITY RULES)
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function me(uid) { return request.auth != null && request.auth.uid == uid; }
+    function admin() {
+      return request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // Hũ, chi tiêu, ảnh: chỉ chính chủ. Người quản lý cũng không đọc được.
     match /users/{userId}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+      allow read, delete: if me(userId);
+      allow create, update: if me(userId) && !exists(/databases/$(database)/documents/locks/$(userId));
+    }
+
+    // Thông tin để quản lý: email, cách đăng nhập, ngày tạo, lần dùng gần nhất.
+    match /profiles/{userId} {
+      allow read: if me(userId) || admin();
+      allow delete: if me(userId);
+      allow create, update: if me(userId)
+        && request.resource.data.keys().hasOnly(['email', 'via', 'created', 'seen'])
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.via in ['password', 'google.com']
+        && request.resource.data.created is timestamp
+        && request.resource.data.seen == request.time;
+    }
+
+    // Tài khoản bị khóa: chỉ người quản lý khóa và mở, không tự khóa mình.
+    match /locks/{userId} {
+      allow read: if me(userId) || admin();
+      allow create, update, delete: if admin() && request.auth.uid != userId;
+    }
+
+    // Ai là người quản lý: chỉ thêm được trong trang Firebase.
+    match /admins/{userId} {
+      allow get: if me(userId);
+      allow write: if false;
     }
   }
 }
 
 3. Bấm "Publish". Ý nghĩa: mỗi người chỉ đọc và ghi được dữ liệu của chính tài khoản mình,
    người chưa đăng nhập không đọc được gì.
+
+Người quản lý (tùy chọn): trang quan-ly.html cho xem email, ngày tạo, lần dùng gần nhất, khóa tài khoản
+và gửi thư đổi mật khẩu. Trang không đọc được hũ, chi tiêu hay ảnh của ai.
+- Mở .../PiggyGo-PWA/quan-ly.html, đăng nhập, bấm "Chép mã".
+- Trong Firestore > Data, tạo bộ sưu tập "admins", Document ID là mã vừa chép,
+  thêm một trường bất kỳ (ví dụ role = admin) rồi Save.
+- Quay lại trang quản lý, bấm "Kiểm tra lại".
 
 ----------------------------------------------------------------
 PHẦN 6. ĐƯA LÊN GITHUB
