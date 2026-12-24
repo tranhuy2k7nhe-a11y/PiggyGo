@@ -1092,6 +1092,15 @@ const slow=(p,ms=45000)=>{let t;return Promise.race([p,new Promise((ok,no)=>{t=s
 const tx=(fn,ms)=>slow(sdk.FS.runTransaction(sdk.db,fn),ms);
 async function pool(list,n,fn){let i=0;await Promise.all(Array.from({length:Math.min(n,list.length)},async()=>{while(i<list.length)await fn(list[i++])}))}
 
+/* Hồ sơ cho trang quản lý (quan-ly.html): chỉ email và ngày giờ, không có hũ hay số tiền. Lỗi ở đây không được cản đồng bộ. */
+async function hello(u){
+const m=meta(),via=(u.providerData||[]).some(p=>p.providerId==='google.com')?'google.com':'password';
+if(m.seenBy===u.uid&&Date.now()-(m.seenAt||0)<6*36e5)return;
+try{const FS=sdk.FS;
+await FS.setDoc(D('profiles',u.uid),{email:u.email,via,created:FS.Timestamp.fromMillis(Date.parse(u.metadata.creationTime)),seen:FS.serverTimestamp()});
+setMeta({seenBy:u.uid,seenAt:Date.now()})}catch(e){}}
+const locked=async()=>{try{return(await sdk.FS.getDoc(D('locks',user.uid))).exists()}catch(e){return false}};
+
 /* Bản gốc của lần đồng bộ trước. */
 const setBase=(rev,o)=>{baseMem={uid:user.uid,rev,o};try{localStorage.setItem(BASEKEY,JSON.stringify(baseMem))}catch(e){try{localStorage.removeItem(BASEKEY)}catch(x){}}};
 function getBase(m){let b=null;try{b=JSON.parse(localStorage.getItem(BASEKEY))}catch(e){}
@@ -1199,9 +1208,9 @@ manual=manual===true;if(!user||closing)return Promise.resolve();
 if(running){rerun=true;return running}
 clearTimeout(timer);if(manual)msg='';if(manual||stat!=='ok'&&stat!=='conf'){stat='sync';paint()}
 const go=()=>attempt(manual,manual||fresh===true);
-running=(navigator.locks?navigator.locks.request('piggygo-sync',{ifAvailable:true},k=>k?go():later(3000)):go()).catch(e=>{
+running=(navigator.locks?navigator.locks.request('piggygo-sync',{ifAvailable:true},k=>k?go():later(3000)):go()).catch(async e=>{
 const code=e&&e.code,net=['offline','unavailable','auth/network-request-failed','deadline-exceeded','aborted'].includes(code);
-stat=net&&code!=='aborted'?'offline':'err';msg=friendly(e);prog='';
+stat=net&&code!=='aborted'?'offline':'err';msg=code==='permission-denied'&&await locked()?'Tài khoản này đang bị người quản lý khóa nên không lưu lên được. Dữ liệu trên máy này vẫn còn.':friendly(e);prog='';
 if(net&&navigator.onLine)later([3000,10000,30000,60000,300000][Math.min(fails++,4)]);
 else if(code==='resource-exhausted')later(3600000)
 }).finally(()=>{running=null;paint();if(rerun){rerun=false;later(50)}});
@@ -1246,7 +1255,7 @@ ${hasPw()?'<button data-a="pw">Đổi mật khẩu</button>':'<p class="muted">B
 <details${askDel?' open':''}><summary>Xóa tài khoản</summary><p class="muted">Xóa vĩnh viễn tài khoản và toàn bộ dữ liệu trên đám mây. Dữ liệu trên máy này cũng bị xóa.</p><button data-a="del">${askDel?'Bấm lần nữa để xóa vĩnh viễn':'Xóa tài khoản và dữ liệu'}</button></details>
 <p class="muted" role="status" id="amsg">${esc(msg)}</p><button data-a="close">Đóng</button>`;
 const up=view==='up';
-return`<h2>${up?'Tạo tài khoản':'Đăng nhập'}</h2><p class="muted">Đăng nhập để lưu các hũ vào tài khoản và dùng trên nhiều thiết bị. Không đăng nhập vẫn dùng bình thường, dữ liệu nằm trên máy này.</p>
+return`<h2>${up?'Tạo tài khoản':'Đăng nhập'}</h2><p class="muted">Đăng nhập để lưu các hũ vào tài khoản và dùng trên nhiều thiết bị. Không đăng nhập vẫn dùng bình thường, dữ liệu nằm trên máy này.</p>${up?'<p class="muted">Người quản lý PiggyGo thấy email, ngày tạo và lần dùng gần nhất của bạn. Trang quản lý không hiện hũ hay số tiền.</p>':''}
 <div class="tabs"><button type="button" data-a="tab-in" aria-pressed="${!up}">Đăng nhập</button><button type="button" data-a="tab-up" aria-pressed="${up}">Tạo tài khoản</button></div>
 <form id="aform"><label>Email<input id="aem" type="email" autocomplete="username" value="${esc(em)}" required></label>
 <label>Mật khẩu<input id="apw" type="password" autocomplete="${up?'new-password':'current-password'}" minlength="8" required></label>
@@ -1305,7 +1314,7 @@ const t=Date.parse(user.metadata&&user.metadata.lastSignInTime);
 if(!(Date.now()-t<240000)){askDel=false;say('Vì lý do bảo mật, hãy đăng xuất, đăng nhập lại rồi xóa tài khoản ngay sau đó.');paint();return}
 try{const FS=sdk.FS,uid=user.uid;closing=true;hush();
 const s=await FS.getDocs(C('users',uid,'img'));for(const d of s.docs)await FS.deleteDoc(d.ref);
-await FS.deleteDoc(D('users',uid));await sdk.AU.deleteUser(user);
+await FS.deleteDoc(D('users',uid));await FS.deleteDoc(D('profiles',uid)).catch(()=>{});await sdk.AU.deleteUser(user);
 await wipe();location.reload()}catch(x){closing=askDel=false;listen();say(friendly(x));paint()}}
 
 box.addEventListener('click',async e=>{
@@ -1330,13 +1339,13 @@ function start(){
 if(started||starting)return;starting=true;
 load().then(()=>{started=true;
 sdk.AU.onAuthStateChanged(sdk.auth,u=>{user=u;askOut=askDel=false;
-if(u){setMeta({email:u.email||'Google'});if(view!=='conf')view='acct';stat='sync';paint();listen()}
+if(u){setMeta({email:u.email||'Google'});if(view!=='conf')view='acct';stat='sync';paint();hello(u);listen()}
 else{hush();if(gone)return;setMeta({email:''});if(view!=='up')view='in';stat='';paint()}})
 }).catch(()=>{stat='offline';paint()}).finally(()=>{starting=false})}
 addEventListener('online',()=>{fails=0;if(!started){if(meta().email)start()}else if(user)listen()});
 document.addEventListener('visibilitychange',()=>{if(!user)return;
 if(document.hidden){if(meta().dirty){clearTimeout(timer);sync()}} // sắp rời app: gửi ngay, không đợi
-else if(!live)listen();else if(Date.now()-lastSync>30000)sync(false,true)});
+else{hello(user);if(!live)listen();else if(Date.now()-lastSync>30000)sync(false,true)}});
 document.addEventListener('input',e=>{if(!box.contains(e.target))typed=Date.now()},true);
 paint();if(meta().email)start(); // khách chưa đăng nhập thì chưa tải thư viện Firebase
 })();
