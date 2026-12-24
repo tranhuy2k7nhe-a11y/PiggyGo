@@ -100,6 +100,25 @@ table{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:t
 #wardpig svg{height:auto}#ward{gap:8px}
 #acct[open]{display:grid;gap:12px}#acct h2,#acct p{margin:0}#acct .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}#acct button{width:100%}#acct .row button{flex:1 1 140px;width:auto}
 #acct details{border:1px solid var(--line);border-radius:10px;padding:10px 12px}#acct summary{cursor:pointer;font-weight:700}#acct details button{margin-top:10px}#acct [role=status]:empty{display:none}#acct .show{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:500}#acct form .main{margin-top:12px}#acct a{color:inherit;font-weight:700}
+/* Mục Chi tiêu */
+body{min-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;border-radius:12px;background:var(--soft);width:100%;max-width:620px;margin-inline:auto}.seg.two{grid-template-columns:1fr 1fr;margin-bottom:12px}.seg button{border-color:transparent;background:none;padding:6px 4px;white-space:nowrap}
+.cform{display:grid;grid-template-columns:1fr 1.15fr;gap:0 32px}.cday{display:grid;grid-template-columns:44px 1fr 44px;gap:8px;margin-top:5px}.cday button,.cnav button{padding:0;font-size:1.4rem;line-height:1}.camt{font-size:1.6rem;font-weight:700;font-variant-numeric:tabular-nums}.clabel{font-weight:600;margin:8px 0 6px}
+#ccats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#ccats button{display:grid;align-content:center;justify-items:center;gap:2px;min-height:76px;padding:8px 4px;font-weight:500;font-size:.9rem;line-height:1.25;overflow-wrap:anywhere}#ccats span{font-size:1.6rem;line-height:1.2}
+#ccats button[aria-pressed="true"]{background:var(--soft);color:var(--fg);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:700}#cgo{margin-top:8px}
+.cnav{flex-wrap:nowrap;justify-content:center}.cnav h2{min-width:9.5em;text-align:center}.cnav button{width:44px}
+.ccalbox{align-self:start}.cweek,#ccal{display:grid;grid-template-columns:repeat(7,1fr)}.cweek span{text-align:center;color:var(--muted);font-size:.85rem;font-weight:600;padding-bottom:6px}
+#ccal{border:solid var(--line);border-width:1px 0 0 1px}#ccal>*{border:solid var(--line);border-width:0 1px 1px 0;border-radius:0;min-height:64px}#ccal button{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:3px 4px;background:none;font-weight:500;font-size:.85rem;line-height:1.35;text-align:left}#ccal button:hover{background:var(--soft)}#ccal button:focus-visible{outline-offset:-3px}
+#ccal small{font-size:.75rem;font-weight:600;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}#ccal .now{color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:3px}#ccal button[aria-pressed="true"]{background:var(--soft);color:var(--fg);box-shadow:inset 0 0 0 2px var(--accent)}
+.vin{color:var(--leaf)}.vout{color:var(--accent)}#csum{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:8px;margin-top:14px;text-align:center}#csum b{display:block;font-variant-numeric:tabular-nums}
+.ctotal{font-size:clamp(1.9rem,5vw,2.6rem);font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}#cmeter{background:var(--soft)}#cmeter i{background:var(--accent)}#cwarn{margin:12px 0}
+#clist .day{display:flex;justify-content:space-between;gap:12px;align-items:baseline;font:600 1rem "Be Vietnam Pro",system-ui,sans-serif;background:var(--soft);border-radius:8px;padding:6px 10px;margin:14px 0 0}#clist ul{margin:0}#clist li{padding:0}.citem{display:flex;gap:12px;align-items:center;width:100%;min-height:52px;padding:8px 10px;border:0;background:none;color:var(--fg);text-align:left;font-weight:500}#clist button.citem:hover{background:var(--soft)}.citem .muted{overflow-wrap:anywhere}
+#cby{margin-top:10px}#cby button{display:grid;grid-template-columns:1fr auto;gap:4px 12px;width:100%;padding:10px 0;border:0;border-radius:10px;background:none;text-align:left}#cby button:hover{background:var(--soft)}
+#cby b{font-variant-numeric:tabular-nums}#cby small{color:var(--muted);font-weight:400;font-size:.9rem}#cby i{grid-column:1/-1;height:8px;border-radius:0 4px 4px 0;background:var(--accent)}
+#cbars{display:grid;grid-template-columns:repeat(6,1fr);margin-top:14px}#cbars button{display:grid;grid-template-rows:auto 150px auto;justify-items:center;gap:6px;padding:4px 0;border:0;background:none;color:var(--muted);font-weight:500;font-size:.9rem}#cbars button:hover{background:var(--soft)}
+#cbars button[aria-pressed="true"]{background:none;color:var(--fg);font-weight:700}#cbars span{align-self:end;width:min(24px,60%);min-height:2px;border-radius:4px 4px 0 0;background:var(--glass)}#cbars button[aria-pressed="true"] span{background:var(--accent)}
+#c-bao.tin #cby i,#c-bao.tin #cbars [aria-pressed="true"] span{background:var(--leaf)}#cdlist li,.cnew{display:grid;grid-template-columns:66px 1fr auto;gap:8px;align-items:center}#cdlist{max-height:46vh;overflow-y:auto;margin-bottom:12px}
+@media (max-width:860px){.cform{grid-template-columns:minmax(0,1fr)}}@media (max-width:520px){.card.ccalbox{padding:12px 8px}#ccal button{padding-inline:2px}#ccal small{letter-spacing:-.02em}.seg button{font-size:.88rem;padding-inline:2px}}
 /* Mục Nếp Việt, chuyến xuyên Việt */
 .tform{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;align-items:end}.tform .main{margin-top:14px}
 .list{list-style:none;margin:14px 0 0;padding:0}.list li{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.list label{display:flex;flex:1;gap:12px;align-items:center;margin:0;font-weight:500;min-height:44px}.list .g{flex:1}.list b{white-space:nowrap;font-variant-numeric:tabular-nums}.list button{padding:6px 12px}.list .done span{text-decoration:line-through;color:var(--muted)}
@@ -120,7 +139,7 @@ header h1{font-size:1.45rem}header .hbtns button{padding-inline:12px;font-size:.
 </head>
 <body>
 <main>
-<header><h1>PiggyGo</h1><nav class="tabs" aria-label="Mục"><button data-tab="home" aria-pressed="true">Hũ của tôi</button><button data-tab="viet" aria-pressed="false">Nếp Việt</button><button data-tab="stat" aria-pressed="false">Thống kê</button><button data-tab="play" aria-pressed="false">Khám phá</button><button data-tab="about" aria-pressed="false">Giới thiệu</button></nav><div class="hbtns"><button id="acctbtn" hidden>Đăng nhập</button><button class="main" id="add">Tạo hũ mới</button></div></header>
+<header><h1>PiggyGo</h1><nav class="tabs" aria-label="Mục"><button data-tab="home" aria-pressed="true">Hũ của tôi</button><button data-tab="chi" aria-pressed="false">Chi tiêu</button><button data-tab="viet" aria-pressed="false">Nếp Việt</button><button data-tab="stat" aria-pressed="false">Thống kê</button><button data-tab="play" aria-pressed="false">Khám phá</button><button data-tab="about" aria-pressed="false">Giới thiệu</button></nav><div class="hbtns"><button id="acctbtn" hidden>Đăng nhập</button><button class="main" id="add">Tạo hũ mới</button></div></header>
 <div id="appbar" hidden><p>Dùng PiggyGo như app trên điện thoại</p><button id="appget">Tải app</button><button id="appx" aria-label="Ẩn dòng này">✕</button></div>
 <div id="t-home" class="stack">
 <section class="shelf" id="shelf" aria-label="Danh sách hũ"></section>
@@ -130,6 +149,23 @@ header h1{font-size:1.45rem}header .hbtns button{padding-inline:12px;font-size:.
 <section class="card"><h3>Nhắc tiết kiệm</h3><div class="row" style="justify-content:flex-start;margin:8px 0"><label for="rtime" style="margin:0">Giờ nhắc</label><input id="rtime" type="time" style="width:auto"><button class="main" id="rbtn">Bật nhắc</button><button id="rtest">Thử ngay</button></div><p class="muted" id="rstat" aria-live="polite"></p>
 <h3 style="margin-top:18px">Nhắc cả khi không mở app</h3><p class="muted">Thêm lời nhắc hằng ngày vào lịch của điện thoại, lịch sẽ tự báo dù PiggyGo đang đóng.</p><div class="row" style="justify-content:flex-start;margin:8px 0"><a class="btn" id="rgcal" target="_blank" rel="noopener">Thêm vào Google Lịch</a><button id="rics">Tải tệp lịch (iPhone)</button></div><p class="muted" id="rcal" role="status">Nếu sau này đổi giờ nhắc, hãy xóa lời nhắc cũ trong lịch rồi thêm lại.</p></section></div>
 </div>
+<div id="t-chi" class="stack" hidden><div class="pad">
+<nav class="seg" id="cviews" aria-label="Phần trong Chi tiêu"><button data-cv="nhap">Nhập vào</button><button data-cv="lich">Lịch</button><button data-cv="bao">Báo cáo</button><button data-cv="ngan">Ngân sách</button></nav>
+<section class="card" id="c-nhap"><form id="cform" novalidate><div class="cform"><div>
+<div class="seg two" id="ctype" role="group" aria-label="Loại khoản"><button type="button" data-ct="out">Tiền chi</button><button type="button" data-ct="in">Tiền thu</button></div>
+<label for="cdate" id="cdlab">Ngày</label><div class="cday"><button type="button" id="cdprev" aria-label="Ngày trước">‹</button><input id="cdate" type="date"><button type="button" id="cdnext" aria-label="Ngày sau">›</button></div>
+<label>Ghi chú<input id="cnote" maxlength="60" placeholder="Không bắt buộc"></label>
+<label><span id="calab">Tiền chi (đ)</span><input id="camt" class="camt" inputmode="numeric" autocomplete="off" placeholder="0"></label></div>
+<div><p class="clabel" id="ccl">Danh mục</p><div id="ccats" role="group" aria-labelledby="ccl"></div></div></div>
+<button class="main" id="cgo">Nhập khoản chi</button><div class="row" id="cedit" hidden><button type="button" id="cback">Không sửa nữa</button><button type="button" id="cdel">Xóa khoản này</button></div></form><p class="muted" id="cmsg" role="status"></p></section>
+<div class="row cnav" id="cnav" hidden><button id="cprev" aria-label="Tháng trước">‹</button><h2 id="cmonth" aria-live="polite"></h2><button id="cnext" aria-label="Tháng sau">›</button></div>
+<div class="split" id="c-lich" hidden><section class="card ccalbox"><div class="cweek" aria-hidden="true"><span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span></div><div id="ccal"></div><div id="csum"></div></section>
+<section class="card"><div class="row"><h3 id="clhead"></h3><button id="call" hidden>Xem cả tháng</button></div><div id="clist"></div></section></div>
+<div class="cols" id="c-bao" hidden><section class="card"><div class="seg two" id="crtype" role="group" aria-label="Loại báo cáo"><button data-ct="out">Tiền chi</button><button data-ct="in">Tiền thu</button></div><div class="ctotal" id="ctotal"></div><p class="muted" id="ccmp"></p><div id="cby"></div></section>
+<section class="card"><h3>So sánh 6 tháng</h3><p class="muted">Bấm vào một cột để xem tháng đó.</p><div id="cbars"></div></section></div>
+<section class="card" id="c-ngan" hidden><p class="muted">Đã chi trong tháng</p><div class="ctotal" id="cspent"></div><div class="meter" id="cmeter" hidden><i></i></div><p class="msg" id="cwarn" role="status" hidden></p>
+<label>Hạn mức chi mỗi tháng (đ)<input id="ccap" inputmode="numeric" placeholder="Ví dụ: 5.000.000"></label><p class="muted" style="margin-top:8px">PiggyGo sẽ báo khi bạn dùng tới 80% hạn mức và khi vượt. Để trống nếu không cần.</p></section>
+</div></div>
 <div id="t-viet" class="stack" hidden>
 <section class="band tre"><div><h2>Bỏ ống tre mỗi ngày</h2><p id="ltext" aria-live="polite"></p><button class="main" id="lget" hidden>Bỏ vào hũ đang chọn</button><p class="muted" id="lwait" hidden></p></div><div id="tubes"></div></section>
 <div class="pad"><section class="card"><h3>Các dịp sắp tới</h3><p class="muted">Để dành trước cho những dịp cần tiền trong năm. Ngày âm lịch đã được đổi sẵn.</p><ul class="list" id="dips"></ul></section>
@@ -137,7 +173,7 @@ header h1{font-size:1.45rem}header .hbtns button{padding-inline:12px;font-size:.
 <section class="card"><h3>Sổ hiếu hỉ</h3><p class="muted">Ghi phong bì nhận và phong bì mừng, sau này biết để đi lại cho phải phép.</p>
 <form id="lform" class="tform"><label>Loại<select id="ldir"><option value="in">Nhận</option><option value="out">Mừng, viếng</option></select></label><label>Dịp<select id="lev"><option>Đám cưới</option><option>Lì xì</option><option>Thôi nôi</option><option>Tân gia</option><option>Mừng thọ</option><option>Đám giỗ</option><option>Phúng viếng</option><option>Dịp khác</option></select></label><label>Của ai, cho ai<input id="lwho" maxlength="40" placeholder="Ví dụ: Cô Lan"></label><label>Số tiền (đ)<input id="lamt" inputmode="numeric" placeholder="Ví dụ: 500.000"></label><label>Hũ<select id="ljar"></select></label><button class="main">Ghi vào sổ</button></form><p class="muted" id="lmsg" role="status"></p><dl id="lsum"></dl><ul class="list" id="llist"></ul></section>
 <section class="card"><h3>Sổ đi chợ</h3><p class="muted">Ghi món cần mua kèm giá dự tính, mua xong thì đánh dấu.</p>
-<form id="sform" class="tform"><label>Món cần mua<input id="sname" maxlength="40"></label><label>Giá dự tính (đ)<input id="sprice" inputmode="numeric"></label><button class="main">Thêm món</button></form><div class="quick" id="ssug"></div><dl id="ssum"></dl><ul class="list" id="slist"></ul><button id="sjar" style="margin-top:14px">Lập hũ đủ số tiền này</button></section>
+<form id="sform" class="tform"><label>Món cần mua<input id="sname" maxlength="40"></label><label>Giá dự tính (đ)<input id="sprice" inputmode="numeric"></label><button class="main">Thêm món</button></form><div class="quick" id="ssug"></div><dl id="ssum"></dl><ul class="list" id="slist"></ul><button class="main" id="schi" style="margin-top:14px" hidden></button><p class="muted" id="smsg" role="status"></p><button id="sjar" style="margin-top:14px">Lập hũ đủ số tiền này</button></section>
 </div></div></div>
 <div id="t-stat" class="stack" hidden>
 <section class="card"><h3>Thống kê cho heo ăn và mổ heo</h3><div class="cols" style="margin-top:8px"><label>Xem theo<select id="smode"><option value="m">Tháng</option><option value="y">Năm</option></select></label><label id="lm">Chọn tháng<input id="smonth" type="month"></label><label id="ly" hidden>Chọn năm<select id="syear"></select></label></div></section>
@@ -159,7 +195,7 @@ header h1{font-size:1.45rem}header .hbtns button{padding-inline:12px;font-size:.
 <section class="card"><h2>PiggyGo là gì?</h2><p>PiggyGo giúp bạn theo dõi tiền để dành cho từng mục tiêu. Trang chỉ ghi chép và tính toán, không giữ hay chuyển tiền thật.</p>
 <h3>Vấn đề</h3><p>Có mục tiêu nhưng không biết mỗi ngày cần để dành bao nhiêu, và dễ bỏ cuộc giữa chừng.</p>
 <h3>Giải pháp</h3><p>Mỗi mục tiêu là một chiếc hũ. Web tính số tiền cần, vẽ tiến độ và tạo động lực bằng chú heo.</p>
-<h3>Cách dùng</h3><ol><li>Tạo hũ với số tiền cần đạt và hạn.</li><li>Có thêm tiền thì “Cho heo ăn”, cần lấy ra thì “Mổ heo”.</li><li>Xem biểu đồ, chăm heo và nhận huy hiệu.</li></ol>
+<h3>Cách dùng</h3><ol><li>Tạo hũ với số tiền cần đạt và hạn.</li><li>Có thêm tiền thì “Cho heo ăn”, cần lấy ra thì “Mổ heo”.</li><li>Vào “Chi tiêu” ghi tiền thu, tiền chi hằng ngày để biết mỗi tháng tiền đi vào việc gì.</li><li>Xem biểu đồ, chăm heo và nhận huy hiệu.</li></ol>
 <h3>Công nghệ</h3><p>HTML, CSS, JavaScript, SVG, localStorage và IndexedDB.<span id="fbnote" hidden> Tài khoản đồng bộ (tùy chọn) dùng Firebase của Google.</span></p><button id="again">Xem lại hướng dẫn</button>
 <div id="appbox"><h3>Tải app về điện thoại</h3><p class="muted">Có biểu tượng riêng trên màn hình chính, mở ra toàn màn hình và dùng được khi mất mạng.</p><button class="main" id="appget2">Tải app</button></div>
 <h3>Dung lượng lưu trữ</h3><p class="muted" id="space">Đang tính…</p>
@@ -184,6 +220,7 @@ header h1{font-size:1.45rem}header .hbtns button{padding-inline:12px;font-size:.
 <p class="muted" id="err" role="alert"></p>
 <div class="row"><button type="button" id="cancel">Hủy</button><button class="main">Lưu hũ</button></div>
 </form></dialog>
+<dialog id="cdlg" aria-labelledby="cdhead"><h2 id="cdhead"></h2><p class="muted">Đổi biểu tượng, đổi tên hoặc xóa. Các khoản đã ghi vẫn được giữ.</p><ul class="list" id="cdlist"></ul><form id="cdform" class="cnew"><select id="cdico" aria-label="Biểu tượng danh mục mới"></select><input id="cdname" maxlength="20" placeholder="Tên danh mục mới" aria-label="Tên danh mục mới"><button>Thêm</button></form><p class="muted" id="cderr" role="alert"></p><div class="row" style="justify-content:flex-end"><button class="main" id="cdok">Xong</button></div></dialog>
 <dialog id="pop" class="center"><div style="font-size:4rem" id="pico">🐷⏰</div><h2 id="phead">Đến giờ tiết kiệm rồi!</h2><p class="msg" id="ptext" style="margin:12px 0"></p><div class="row" style="justify-content:center"><button id="pmore" hidden>Câu khác</button><button class="main" id="pok">Tui nhớ rồi</button></div></dialog>
 <dialog id="view" class="center"><img id="vimg" alt=""><p><b id="vtask"></b><br><span class="muted" id="vinfo"></span></p><div class="row" style="justify-content:center"><button id="vprev">‹ Mới hơn</button><button id="vnext">Cũ hơn ›</button><button class="main" id="vclose">Đóng</button></div></dialog>
 <canvas id="fx" aria-hidden="true"></canvas>
@@ -659,7 +696,7 @@ let turn=0;
 $('spin').onclick=()=>{const i=Math.floor(Math.random()*TASKS.length);turn=Math.ceil(turn/360)*360+1440+(360-(i*30+15));$('wheel').style.transform=`rotate(${turn}deg)`;$('spin').disabled=true;$('task').textContent='Đang quay…';$('proofbox').hidden=true;
 setTimeout(()=>{data.task=TASKS[i];save();showTask();$('spin').disabled=false},matchMedia('(prefers-reduced-motion:reduce)').matches?50:3100)};
 TASKS.forEach((t,i)=>{const e=document.createElement('span');e.textContent=t.split(' ').pop();e.style.transform=`rotate(${i*30+15}deg) translateY(-76px)`;$('wheel').appendChild(e)});
-document.querySelector('.tabs').onclick=e=>{const t=e.target.dataset.tab;if(!t)return;for(const b of e.currentTarget.children)b.setAttribute('aria-pressed',b===e.target);for(const k of['home','viet','stat','play','about'])$('t-'+k).hidden=k!==t;if(t==='play')playTab();if(t==='stat')stats();if(t==='viet')viet();if(t==='home')render()};
+document.querySelector('.tabs').onclick=e=>{const t=e.target.dataset.tab;if(!t)return;for(const b of e.currentTarget.children)b.setAttribute('aria-pressed',b===e.target);for(const k of['home','chi','viet','stat','play','about'])$('t-'+k).hidden=k!==t;if(t==='play')playTab();if(t==='stat')stats();if(t==='viet')viet();if(t==='chi')openChi();if(t==='home')render()};
 $('bclose').onclick=()=>$('brag').close();
 const STEPS=[['🫙','Tạo hũ','Bấm “Tạo hũ mới”, nhập mục tiêu, số tiền và hạn.'],['✏️','Ghi chép','Nhập số tiền rồi bấm “Cho heo ăn” hoặc “Mổ heo”.'],['🐷','Chăm heo','Cập nhật đều để heo vui, giữ chuỗi ngày và mở phụ kiện.']];
 let step=0;
@@ -786,7 +823,7 @@ const s=shop(),all=s.reduce((a,x)=>a+x.p,0),done=s.filter(x=>x.done).reduce((a,x
 $('ssum').innerHTML=[['Dự tính',money(all)],['Đã mua',money(done)],['Còn phải mua',money(all-done)]].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
 $('slist').innerHTML=s.map(x=>`<li class="${x.done?'done':''}"><label><input type="checkbox" data-sc="${x.id}" ${x.done?'checked':''}><span>${esc(x.n)}</span></label><b>${x.p?money(x.p):''}</b><button data-sx="${x.id}" aria-label="Xóa ${esc(x.n)}">Xóa</button></li>`).join('')||'<li class="muted">Danh sách đang trống. Thêm món, hoặc bấm một gợi ý bên trên.</li>';
 $('ssug').innerHTML=['Gạo','Rau củ','Thịt cá','Nước mắm','Trứng','Trái cây'].filter(t=>!s.some(x=>x.n===t)).map(t=>`<button data-sg="${t}">${t}</button>`).join('');
-$('sjar').hidden=!all;loc()}
+$('sjar').hidden=!all;const b=bought();$('schi').hidden=!b.length;$('schi').textContent=`Ghi ${b.length} món đã mua vào chi tiêu (${money(b.reduce((a,x)=>a+x.p,0))})`;loc()}
 function loc(){const L=data.ong,on=L&&L.d===iso(today());
 document.querySelectorAll('#tubes button').forEach((b,i)=>{b.disabled=!!on;b.className=on&&L.i===i?'got':''});
 $('ltext').innerHTML=on?`<strong>${CAU[L.q][0]}</strong><br>${CAU[L.q][1]} Hôm nay bỏ ống ${money(L.amt)} nhé.`:'Ngày xưa ông bà cất tiền trong ống tre. Chọn một ống để nhận câu tục ngữ và khoản nhỏ cho hôm nay.';
@@ -810,8 +847,128 @@ if(j){const n=j.saved-(t.type==='in'?t.amt:-t.amt);if(n<0){$('lmsg').textContent
 if(t)data.tx=data.tx.filter(x=>x!==t);data.lixi=gifts().filter(x=>x.id!==id);save();viet()};
 $('sform').onsubmit=e=>{e.preventDefault();const n=$('sname').value.trim();if(!n)return;const old=shop().find(x=>x.n===n&&!x.p);if(old)old.p=num($('sprice').value);else shop().push({id:Date.now(),n,p:num($('sprice').value),done:false});save();$('sname').value=$('sprice').value='';viet();$('sname').focus()};
 $('ssug').onclick=e=>{const n=e.target.dataset.sg;if(!n)return;$('sname').value=n;$('sprice').focus()};
-$('slist').onclick=e=>{const c=e.target.closest('[data-sc]'),b=e.target.closest('[data-sx]');if(c){shop().find(x=>x.id==c.dataset.sc).done=c.checked;save();viet();const f=document.querySelector(`[data-sc="${c.dataset.sc}"]`);if(f)f.focus()}else if(b){data.shop=shop().filter(x=>x.id!=b.dataset.sx);save();viet()}};
+$('slist').onclick=e=>{const c=e.target.closest('[data-sc]'),b=e.target.closest('[data-sx]');if(c){const x=shop().find(x=>x.id==c.dataset.sc);x.done=c.checked;if(!x.done)delete x.chi;$('smsg').textContent='';save();viet();const f=document.querySelector(`[data-sc="${c.dataset.sc}"]`);if(f)f.focus()}else if(b){data.shop=shop().filter(x=>x.id!=b.dataset.sx);save();viet()}};
 $('sjar').onclick=()=>{newJar('Tiền đi chợ','🛒');$('target').value=shop().reduce((a,x)=>a+x.p,0).toLocaleString('vi-VN')};
+/* ===== Mục Chi tiêu =====
+data.chi = [{id,d,amt,type:'in'|'out',cat,note}], data.cap = hạn mức chi mỗi tháng,
+data.cats = {out:[{k,i,n,off}],in:[…]}, chỉ có khi người dùng đã sửa danh mục; off là đã xóa nhưng còn khoản cũ dùng tới.
+Phong bì trong sổ hiếu hỉ được tính thẳng vào đây lúc xem, không chép thành khoản mới nên không bị ghi hai lần.
+Cho heo ăn và mổ heo không tính, vì đó là chuyển tiền giữa ví và hũ. */
+const CATS={out:[['an','🍜','Ăn uống'],['cho','🛒','Đi chợ'],['xe','🛵','Đi lại'],['nha','🏠','Nhà, điện nước'],['hoc','📚','Học tập'],['ao','👕','Quần áo'],['dep','💄','Mỹ phẩm'],['khoe','💊','Y tế'],['choi','🎬','Đi chơi'],['hieu','🧧','Hiếu hỉ'],['khac','💳','Linh tinh']],
+in:[['luong','💵','Tiền lương'],['thuong','🏆','Tiền thưởng'],['them','🧰','Làm thêm'],['ban','🏪','Bán hàng'],['nhacho','👪','Gia đình cho'],['hieu','🧧','Lì xì, hiếu hỉ'],['khac','🪙','Thu khác']]};
+const ICO=['🏷️','🍜','🍚','☕','🧋','🍻','🛒','🛵','🚌','⛽','🏠','💡','🚰','📶','📱','📚','🎓','👕','👟','💄','💇','💊','🏥','🎬','🎮','⚽','✈️','🎁','🧧','👶','👪','🐶','🔧','💳','💵','🏆','🧰','🏪','📈','🪙'];
+const chis=()=>data.chi||(data.chi=[]),bought=()=>shop().filter(x=>x.done&&x.p>0&&!x.chi);
+const cats=t=>(data.cats&&data.cats[t])||CATS[t].map(([k,i,n])=>({k,i,n}));
+const catOf=(t,k)=>cats(t).find(c=>c.k===k)||{k,i:'🏷️',n:'Danh mục khác'};
+const kind=x=>x.type==='in'?'in':'out';
+const flows=()=>[...(data.chi||[]),...(data.lixi||[]).map(x=>({id:x.id,d:x.d,amt:x.amt,type:x.dir==='in'?'in':'out',cat:'hieu',note:`${x.ev||'Phong bì'}: ${x.who}`,gift:true}))];
+const addUp=l=>l.reduce((a,x)=>a+x.amt,0),only=(l,t)=>l.filter(x=>kind(x)===t),thisMonth=()=>iso(today()).slice(0,7);
+const signed=n=>(n<0?'−':'+')+money(Math.abs(n));
+const shiftM=(m,n)=>{const[y,k]=m.split('-').map(Number);return iso(new Date(y,k-1+n,1)).slice(0,7)};
+const shiftD=(d,n)=>{const x=new Date(d+'T00:00:00');x.setDate(x.getDate()+n);return iso(x)};
+const nameM=m=>`Tháng ${+m.slice(5)}/${m.slice(0,4)}`,thu=d=>['Chủ nhật','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7'][new Date(d+'T00:00:00').getDay()];
+const short=n=>{const f=x=>x.toLocaleString('vi-VN',{maximumFractionDigits:1});return n>=999950000?f(n/1e9)+'tỷ':n>=999500?f(n/1e6)+'tr':n>=1000?Math.round(n/1000)+'k':String(n)};
+const refocus=q=>{const e=document.querySelector(q);if(e)e.focus()};
+let cView='nhap',cType='out',cRep='out',cMon='',cPick='',cOnly=null,cEdit=null,cToday='';const cCat={out:'an',in:'luong'};
+function openChi(){cToday=iso(today());cMon=thisMonth();cPick='';cOnly=null;blank();$('cmsg').textContent='';goView('nhap')}
+function blank(){cEdit=null;$('camt').value=$('cnote').value='';$('cdate').value=$('cdate').max=iso(today())}
+function goView(v){cView=v;for(const k of['nhap','lich','bao','ngan'])$('c-'+k).hidden=k!==v;$('cnav').hidden=v==='nhap';chi()}
+const press=(el,k,v)=>el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset[k]===v));
+function chi(){press($('cviews'),'cv',cView);if(cView==='nhap')return entry();
+const list=flows().filter(x=>x.d.startsWith(cMon)),now=cMon===thisMonth();$('cmonth').textContent=nameM(cMon);$('cnext').disabled=now;
+if(cView==='lich')calendar(list);else if(cView==='bao')report(list,now);else budget(list,now)}
+
+function entry(){press($('ctype'),'ct',cType);const w=cType==='out'?'chi':'thu',l=cats(cType).filter(c=>!c.off||(cEdit&&c.k===cCat[cType]));
+if(!l.some(c=>c.k===cCat[cType])&&!cEdit)cCat[cType]=l[0].k;
+$('calab').textContent=`Tiền ${w} (đ)`;$('cgo').textContent=cEdit?'Lưu thay đổi':'Nhập khoản '+w;$('cedit').hidden=!cEdit;$('cdel').textContent='Xóa khoản này';delete $('cdel').dataset.sure;
+$('ccats').innerHTML=l.map(c=>`<button type="button" data-cat="${esc(c.k)}" aria-pressed="${c.k===cCat[cType]}"><span aria-hidden="true">${esc(c.i)}</span>${esc(c.n)}</button>`).join('')+'<button type="button" id="cmore">Sửa/Thêm ›</button>';dayLab()}
+function dayLab(){const d=$('cdate').value;$('cdlab').textContent=d?`Ngày (${d===iso(today())?'hôm nay, ':''}${thu(d)})`:'Ngày';$('cdnext').disabled=!d||d>=iso(today())}
+
+function calendar(list){const[y,m]=cMon.split('-').map(Number),lead=(new Date(y,m-1,1).getDay()+6)%7,n=new Date(y,m,0).getDate(),t=iso(today());
+let h='<span></span>'.repeat(lead);
+for(let i=1;i<=n;i++){const d=`${cMon}-${String(i).padStart(2,'0')}`,l=list.filter(x=>x.d===d),a=addUp(only(l,'in')),b=addUp(only(l,'out'));
+h+=`<button data-day="${d}" aria-pressed="${d===cPick}" aria-label="${thu(d)} ngày ${i}${a?', thu '+money(a):''}${b?', chi '+money(b):''}"><span class="${d===t?'now':''}">${i}</span>${a?`<small class="vin">+${short(a)}</small>`:''}${b?`<small class="vout">−${short(b)}</small>`:''}</button>`}
+$('ccal').innerHTML=h+'<span></span>'.repeat((7-(lead+n)%7)%7);
+const a=addUp(only(list,'in')),b=addUp(only(list,'out'));
+$('csum').innerHTML=`<div><span class="muted">Thu nhập</span><b class="vin">${money(a)}</b></div><div><span class="muted">Chi tiêu</span><b class="vout">${money(b)}</b></div><div><span class="muted">Còn lại</span><b>${a||b?signed(a-b):money(0)}</b></div>`;
+const shown=list.filter(x=>(!cPick||x.d===cPick)&&(!cOnly||(kind(x)===cOnly.t&&x.cat===cOnly.k))).sort((p,q)=>q.d.localeCompare(p.d)||q.id-p.id),days=[...new Set(shown.map(x=>x.d))];
+$('clhead').textContent=cPick?`${thu(cPick)}, ${vnDate(cPick)}`:cOnly?catOf(cOnly.t,cOnly.k).n:'Các khoản trong tháng';$('call').hidden=!cPick&&!cOnly;
+$('clist').innerHTML=days.map(d=>{const l=shown.filter(x=>x.d===d);return `<h4 class="day"><span>${vnDate(d)} (${thu(d)})</span><span>${signed(addUp(only(l,'in'))-addUp(only(l,'out')))}</span></h4><ul class="list">${l.map(x=>{const t=kind(x),c=catOf(t,x.cat),tag=x.gift?'div':'button';
+return `<li><${tag} class="citem" ${x.gift?'':`data-cx="${esc(x.id)}"`}><span aria-hidden="true">${esc(c.i)}</span><span class="g">${esc(c.n)}${x.note||x.gift?`<br><span class="muted">${esc(x.note||'')}${x.gift?' (sổ hiếu hỉ)':''}</span>`:''}</span><b class="${t==='in'?'vin':''}">${t==='in'?'+':'−'}${money(x.amt)}</b>${x.gift?'':'<span aria-hidden="true">›</span>'}</${tag}></li>`}).join('')}</ul>`}).join('')||`<p class="muted" style="margin-top:10px">Chưa có khoản nào ${cPick?'trong ngày này':'trong tháng này'}.</p>`;
+if(cPick&&cPick<=t)$('clist').innerHTML+='<button class="main" id="cadd" style="margin-top:14px">Nhập khoản cho ngày này</button>'}
+
+function report(list,now){press($('crtype'),'ct',cRep);$('c-bao').classList.toggle('tin',cRep==='in');
+const all=only(flows(),cRep),of=m=>all.filter(x=>x.d.startsWith(m)),l=only(list,cRep),sum=addUp(l);$('ctotal').textContent=money(sum);
+// Tháng này chưa hết nên chỉ so với cùng số ngày của tháng trước
+const day=iso(today()).slice(8),before=addUp(of(shiftM(cMon,-1)).filter(x=>!now||x.d.slice(8)<=day)),diff=sum-before,than=now?'cùng kỳ tháng trước':'tháng trước';
+$('ccmp').textContent=!l.length?'Chưa ghi khoản nào trong tháng này.':`${l.length} khoản.`+(before?diff?` ${diff>0?'Nhiều':'Ít'} hơn ${than} ${money(Math.abs(diff))}.`:` Bằng ${than}.`:'');
+const by=[...new Set(l.map(x=>x.cat))].map(k=>[catOf(cRep,k),addUp(l.filter(x=>x.cat===k))]).sort((a,b)=>b[1]-a[1]),top=by.length?by[0][1]:1;
+$('cby').innerHTML=by.map(([c,v])=>{const p=v/sum*100;return `<button data-only="${esc(c.k)}"><span>${esc(c.i)} ${esc(c.n)}</span><span><b>${money(v)}</b> <small>${p<1?'dưới 1':Math.round(p)}% ›</small></span><i style="width:${v/top*100}%"></i></button>`}).join('');
+const last=cMon<shiftM(thisMonth(),-5)?shiftM(cMon,5):thisMonth(),six=[-5,-4,-3,-2,-1,0].map(n=>shiftM(last,n)).map(m=>[m,addUp(of(m))]),high=Math.max(1,...six.map(x=>x[1]));
+$('cbars').innerHTML=six.map(([m,v])=>`<button data-month="${m}" aria-pressed="${m===cMon}" aria-label="${nameM(m)}: ${money(v)}" title="${nameM(m)}: ${money(v)}">${short(v)}<span style="height:${v/high*100}%"></span>T${+m.slice(5)}</button>`).join('')}
+
+function capText(sum,now){const cap=data.cap;if(!cap)return '';const left=cap-sum,p=Math.floor(sum/cap*100);
+if(left<0)return `⚠️ Đã vượt hạn mức ${money(-left)}.`;
+if(!now)return `Trong hạn mức, còn dư ${money(left)}.`;
+const t=today(),days=new Date(t.getFullYear(),t.getMonth()+1,0).getDate()-t.getDate()+1;
+return `${p>=80?`⚠️ Đã dùng ${p}% hạn mức. `:''}Còn ${money(left)} cho ${days} ngày, khoảng ${money(Math.floor(left/days))} mỗi ngày.`}
+function budget(list,now){const sum=addUp(only(list,'out')),cap=data.cap||0;$('cspent').textContent=money(sum);
+$('cmeter').hidden=$('cwarn').hidden=!cap;$('cmeter').firstElementChild.style.width=cap?Math.min(100,sum/cap*100)+'%':0;$('cwarn').textContent=capText(sum,now);
+if(document.activeElement!==$('ccap'))$('ccap').value=cap?cap.toLocaleString('vi-VN'):''}
+
+$('cviews').onclick=e=>{const v=e.target.dataset.cv;if(!v)return;if(cEdit)blank();if(v==='nhap')$('cmsg').textContent='';cPick='';cOnly=null;goView(v)};
+$('ctype').onclick=e=>{const t=e.target.dataset.ct;if(t){cType=t;entry()}};
+$('crtype').onclick=e=>{const t=e.target.dataset.ct;if(t){cRep=t;chi()}};
+const stepM=n=>{cMon=shiftM(cMon,n);cPick='';chi()};
+$('cprev').onclick=()=>stepM(-1);$('cnext').onclick=()=>{if(cMon<thisMonth())stepM(1)};
+const stepD=n=>{const t=iso(today()),d=shiftD($('cdate').value||t,n);$('cdate').value=d>t?t:d;dayLab()};
+$('cdprev').onclick=()=>stepD(-1);$('cdnext').onclick=()=>stepD(1);$('cdate').onchange=dayLab;
+$('camt').oninput=comma;$('ccap').oninput=e=>{comma(e);data.cap=num(e.target.value);save();chi()};
+$('ccats').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='cmore')return openCats();cCat[cType]=b.dataset.cat;press($('ccats'),'cat',cCat[cType]);$('cmore').removeAttribute('aria-pressed')};
+$('ccal').onclick=e=>{const b=e.target.closest('[data-day]');if(!b)return;const d=b.dataset.day;cPick=cPick===d?'':d;cOnly=null;chi();refocus(`[data-day="${d}"]`)};
+$('call').onclick=()=>{cPick='';cOnly=null;chi()};
+$('cbars').onclick=e=>{const b=e.target.closest('[data-month]');if(!b)return;cMon=b.dataset.month;chi();refocus(`[data-month="${cMon}"]`)};
+$('cby').onclick=e=>{const b=e.target.closest('[data-only]');if(!b)return;cOnly={t:cRep,k:b.dataset.only};cPick='';goView('lich');$('clhead').scrollIntoView({block:'center'})};
+$('clist').onclick=e=>{if(e.target.id==='cadd'){const d=cPick;blank();$('cdate').value=d;$('cmsg').textContent='';goView('nhap');return}
+const b=e.target.closest('[data-cx]'),x=b&&chis().find(x=>String(x.id)===b.dataset.cx);if(!x)return;
+cEdit=x;cType=kind(x);cCat[cType]=x.cat;$('camt').value=x.amt.toLocaleString('vi-VN');$('cnote').value=x.note||'';$('cdate').value=x.d;$('cmsg').textContent='';goView('nhap');$('c-nhap').scrollIntoView({block:'start'})};
+$('cback').onclick=()=>{blank();goView('lich')};
+$('cdel').onclick=e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Bấm lần nữa để xóa';return}
+const x=cEdit;data.chi=chis().filter(y=>y!==x);save();blank();goView('lich')};
+$('cform').onsubmit=e=>{e.preventDefault();const v=num($('camt').value),d=$('cdate').value,say=t=>{$('cmsg').textContent=t};
+if(!v){say('Hãy nhập số tiền lớn hơn 0.');$('camt').focus();return}
+if(!d||d>iso(today())){say('Hãy chọn ngày không muộn hơn hôm nay.');return}
+const o={d,amt:v,type:cType,cat:cCat[cType],note:$('cnote').value.trim()},was=cEdit;
+if(was)Object.assign(was,o);else chis().push({id:Date.now(),...o});
+data.sample=false;const ok=save();cMon=d.slice(0,7);
+if(!ok){say('Trình duyệt không lưu được.');return}
+blank();if(was){cPick='';cOnly=null;goView('lich');return}
+entry();const sum=addUp(only(flows().filter(x=>x.d.startsWith(cMon)),cType));
+say(`Đã ghi ${money(v)} vào ${catOf(cType,o.cat).n}. ${nameM(cMon)} đã ${cType==='out'?'chi':'thu'} ${money(sum)}. ${cType==='out'&&data.cap&&sum>=data.cap*.8?capText(sum,cMon===thisMonth()):''}`)};
+
+const icons=v=>[...new Set([v,...ICO])].map(i=>`<option${i===v?' selected':''}>${esc(i)}</option>`).join('');
+const ownCats=()=>{if(!data.cats)data.cats={out:cats('out'),in:cats('in')};return data.cats[cType]};
+function catList(){$('cdhead').textContent=`Danh mục tiền ${cType==='out'?'chi':'thu'}`;
+$('cdlist').innerHTML=cats(cType).filter(c=>!c.off).map(c=>`<li data-k="${esc(c.k)}"><select aria-label="Biểu tượng của ${esc(c.n)}">${icons(c.i)}</select><input maxlength="20" value="${esc(c.n)}" aria-label="Tên danh mục"><button type="button">Xóa</button></li>`).join('')}
+function openCats(){catList();$('cdico').innerHTML=icons(ICO[0]);$('cdname').value='';$('cderr').textContent='';$('cdlg').showModal()}
+const sameName=(n,k)=>cats(cType).some(c=>!c.off&&c.k!==k&&c.n.toLowerCase()===n.toLowerCase());
+$('cdlist').onchange=e=>{const li=e.target.closest('li'),k=li.dataset.k,n=li.querySelector('input').value.trim(),i=li.querySelector('select').value;
+if(!n||sameName(n,k)){$('cderr').textContent=n?'Đã có danh mục tên này.':'Tên danh mục không được để trống.';li.querySelector('input').value=catOf(cType,k).n;return}
+Object.assign(ownCats().find(c=>c.k===k),{n,i});$('cderr').textContent='';save()};
+$('cdlist').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.closest('li').dataset.k;
+if(cats(cType).filter(c=>!c.off).length<2){$('cderr').textContent='Cần giữ ít nhất một danh mục.';return}
+if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Chắc chứ?';return}
+ownCats().find(c=>c.k===k).off=true;save();catList()};
+$('cdform').onsubmit=e=>{e.preventDefault();const n=$('cdname').value.trim();if(!n)return;if(sameName(n)){$('cderr').textContent='Đã có danh mục tên này.';return}
+const k='c'+Date.now();ownCats().push({k,i:$('cdico').value,n});cCat[cType]=k;save();$('cdname').value='';$('cderr').textContent='';catList();$('cdlist').scrollTop=1e6};
+$('cdok').onclick=()=>$('cdlg').close();$('cdlg').onclose=()=>entry();
+
+$('schi').onclick=()=>{const l=bought();if(!l.length)return;const v=l.reduce((a,x)=>a+x.p,0),names=l.map(x=>x.n).join(', ');
+chis().push({id:Date.now(),d:iso(today()),amt:v,type:'out',cat:'cho',note:names.length>60?names.slice(0,59)+'…':names});l.forEach(x=>{x.chi=true});data.sample=false;const ok=save();viet();
+$('smsg').textContent=ok?`Đã ghi ${money(v)} vào mục Chi tiêu.`:'Trình duyệt không lưu được.'};
+// App để mở qua đêm: sang ngày mới thì đổi ngày ghi theo
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('t-chi').hidden&&!cEdit&&cToday!==iso(today()))openChi()});
+
 /* ===== Tài khoản và đồng bộ (tùy chọn, cần Firebase) ===== */
 (()=>{
 const CFG=window.PIGGY_FIREBASE,FB=CFG&&CFG.config;
