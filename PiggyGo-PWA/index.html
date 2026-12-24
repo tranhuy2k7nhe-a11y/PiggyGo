@@ -243,8 +243,8 @@ const ago=n=>iso(plus(-n));
 [[1000000,1500000,2200000,3000000],[500000,1200000,2000000,2400000],[200000,400000,650000,800000]].forEach((v,i)=>data.jars[i].hist=v.map((x,k)=>[ago([21,14,7,1][k]),x]));
 data.days=[ago(3),ago(2),ago(1)];
 data.tx=data.jars.flatMap((j,i)=>j.hist.slice(1).map((h,k)=>({id:i*10+k+1,jar:j.id,name:j.name,d:h[0],amt:h[1]-j.hist[k][1],type:'in',ex:true})));
-let loaded=false;
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.jars)){data=s;loaded=true}}catch(e){}
+let loaded=false,lastRaw=null; // lastRaw: bản chữ gần nhất trang này đã đọc hoặc ghi
+try{const s=JSON.parse(lastRaw=localStorage.getItem(KEY));if(s&&Array.isArray(s.jars)){data=s;loaded=true}}catch(e){}
 /* ===== Kho ảnh =====
 localStorage chỉ chứa được khoảng 5 MB nên chỉ giữ phần chữ (hũ, ghi chép, sổ). Ảnh nằm trong IndexedDB, nơi trình duyệt cho dùng rộng hơn nhiều.
 Trong bộ nhớ, ảnh luôn là chuỗi data:. Khi ghi xuống localStorage, ảnh nào ĐÃ nằm chắc trong kho thì thay bằng mã "idb:…", ảnh chưa kịp vào kho vẫn ghi nguyên.
@@ -266,10 +266,28 @@ for(const[o,f,pre]of slots(d)){const v=o[f];if(!isImg(v))continue;const k=keyOf(
 /* Lấy ảnh từ kho trả lại vào data. Trả về true nếu có ảnh vừa được nạp. */
 async function fill(){let any=false;for(const[o,f]of slots(data)){const v=o[f];if(!isRef(v))continue;const k=v.slice(4);
 try{const img=await store('readonly',s=>s.get(k));if(isImg(img)&&o[f]===v){o[f]=img;keys.set(o,{v:img,k});inDb.add(k);any=true}}catch(e){}}return any}
-const write=()=>{if(gone)return false;try{localStorage.setItem(KEY,pack(data));return true}catch(e){return false}};
+const BASEKEY='piggygo-base'; // bản đã đồng bộ gần nhất, dùng để gộp thay đổi của nhiều máy
+const put=s=>{if(gone)return false;try{localStorage.setItem(KEY,s)}catch(e){try{localStorage.removeItem(BASEKEY);localStorage.setItem(KEY,s)}catch(x){return false}}lastRaw=s;return true};
+const write=()=>put(pack(data));
+/* Thay data bằng bản o nhưng giữ nguyên các đối tượng đang có (theo id), vì màn hình đang mở còn trỏ tới chúng. */
+function graft(o){for(const k of['jars','tx','chi','lixi','shop','proofs']){if(!o[k])continue;const old=new Map((data[k]||[]).map(x=>[String(x.id),x]));
+o[k]=o[k].map(n=>{const id=String(n.id),x=old.get(id);if(!x)return n;old.delete(id);for(const f in x)if(!(f in n))delete x[f];return Object.assign(x,n)})}
+data=o;if(cEdit&&!(data.chi||[]).includes(cEdit)){blank();if(cView==='nhap')entry()}}
+/* Nhận bản mà một tab khác của PiggyGo vừa lưu, để hai tab không ghi đè nhau. */
+function catchUp(){let raw;try{raw=localStorage.getItem(KEY)}catch(e){return}if(gone||!raw||raw===lastRaw)return;
+let o;try{o=JSON.parse(raw)}catch(e){return}if(!o||!Array.isArray(o.jars))return;
+const have=new Map(slots(data).filter(([x,f])=>isImg(x[f])).map(x=>[keyOf(...x),x[0][x[1]]]));
+for(const[x,f]of slots(o)){const v=isRef(x[f])&&have.get(x[f].slice(4));if(v){keys.set(x,{v,k:x[f].slice(4)});x[f]=v}}
+lastRaw=raw;loaded=true;graft(o);refresh();if(slots(data).some(([x,f])=>isRef(x[f])))fill().then(any=>{if(any)refresh()})}
+addEventListener('storage',e=>{if(e.key!==KEY)return;if(e.newValue)catchUp();else if(!gone&&lastRaw){gone=true;location.reload()}});
+/* Vẽ lại màn hình đang mở mà không làm mất chữ đang gõ dở. */
+function refresh(){const ids=['tamt','tnote','range','item'],jar=(cur()||{}).id,on=document.activeElement&&document.activeElement.id,was=drawn===jar?ids.filter($).map(i=>[i,$(i).value]):[],say=drawn===jar&&$('tmsg')?$('tmsg').textContent:'';
+render();for(const[i,v]of was)if($(i)&&$(i).value!==v){$(i).value=v;if(i==='range')$(i).oninput();if(i==='item')$(i).onchange()}
+if(say&&$('tmsg'))$('tmsg').textContent=say;if(on&&$(on)&&document.activeElement!==$(on)&&$('detail').contains($(on)))$(on).focus({preventScroll:true});
+const open=t=>!$('t-'+t).hidden;if(open('play')){if(!$('spin').disabled)showTask();album();ward()}if(open('stat'))stats();if(open('viet'))viet();if(open('chi')&&!(cView==='nhap'&&cEdit))chi();status()}
 let moving=null,again=false;
 function settle(){if(moving){again=true;return moving}
-return moving=(async()=>{do{again=false;await fill();await keep(data);if(!data.sample||loaded)write()}while(again);space()})().finally(()=>{moving=null})}
+return moving=(async()=>{do{again=false;await fill();await keep(data);catchUp();if(!data.sample||loaded)write()}while(again);space()})().finally(()=>{moving=null})}
 const save=()=>{if(!write())return false;loaded=true;settle();if(!data.sample)askPersist();if(window.cloudChanged)try{window.cloudChanged()}catch(e){}return true};
 /* Xin trình duyệt đừng tự dọn dữ liệu khi máy gần đầy. */
 let asked=false;
@@ -357,11 +375,12 @@ const cur=()=>data.jars.find(j=>j.id===data.sel)||data.jars[0];
 
 function raise(){requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('.fill').forEach(e=>e.style.transform=`translateY(${e.dataset.y}px)`)))}
 
+let drawn=null; // hũ đang hiện ở màn hình chính
 function render(){
 $('sample').hidden=!data.sample;
 const sum=f=>data.jars.reduce((a,j)=>a+f(j),0);
 $('stats').innerHTML=[['Đang có',money(sum(j=>j.saved))],['Còn thiếu',money(sum(j=>Math.max(0,j.target-j.saved)))],['Hũ đã đầy',data.jars.filter(j=>pct(j)>=100).length+'/'+data.jars.length]].map(([a,b])=>`<div style="min-width:0"><p class="muted">${a}</p><div class="big">${b}</div></div>`).join('');
-const j=cur();
+const j=cur();drawn=j&&j.id;
 $('shelf').innerHTML=data.jars.map(x=>`<button class="jarbtn" data-id="${esc(x.id)}" aria-pressed="${x===j}" style="--c:${esc(x.color)}">${jarSVG(x,80)}<span>${esc(x.icon)} ${esc(x.name)}</span><span class="big">${pct(x)}%</span><progress max="100" value="${pct(x)}" aria-hidden="true"></progress></button>`).join('');
 if(!j){$('detail').innerHTML='<div class="pad">Chưa có hũ nào. Bấm “Tạo hũ mới” để bắt đầu.</div>';return}
 const p=pct(j),rem=Math.max(0,j.target-j.saved),d=daysLeft(j),days=Math.max(1,d),per=Math.ceil(rem/days);
@@ -435,7 +454,7 @@ const j=editing||{id:String(Date.now())};
 const old=editing?j.saved:null,now=num($('saved').value),t=iso(today());
 if(editing)history(j);
 Object.assign(j,{name,target,saved:num($('saved').value),date:$('date').value,icon:$('icon').value,color:$('color').value,photo});
-if(!editing)data.jars.push(j);
+if(!data.jars.includes(j))data.jars.push(j); // hũ mới, hoặc hũ vừa bị xóa ở máy khác trong lúc đang sửa
 if(old!==now){const h=j.hist||(j.hist=[]);if(h.length&&h[h.length-1][0]===t)h[h.length-1][1]=now;else h.push([t,now]);
 data.days=(data.days||[]).filter(d=>d!==t).concat(t);data.up=now>(old||0)}data.sel=j.id;data.sample=false;
 const ok=save();$('dlg').close();if($('t-home').hidden&&!editing)document.querySelector('[data-tab=home]').click();else render();
@@ -997,21 +1016,69 @@ if(!FB||!FB.apiKey||!FB.projectId)return; // chưa cấu hình: web chạy như 
 const MK='piggygo-sync',BASE='https://www.gstatic.com/firebasejs/'+(CFG.sdkVersion||'13.5.0')+'/';
 const meta=()=>{try{return JSON.parse(localStorage.getItem(MK))||{}}catch(e){return{}}};
 const setMeta=o=>{try{localStorage.setItem(MK,JSON.stringify(Object.assign(meta(),o)))}catch(e){}};
-let sdk=null,user=null,busy=false,started=false,starting=false,timer=null,pending=null,view='in',msg='',stat='',lastSync=0,askOut=false,askDel=false,em='',pwBusy=false;
+let sdk=null,user=null,running=null,rerun=false,closing=false,latest,live=null,fails=0,typed=0,prog='',baseMem=null,started=false,starting=false,timer=null,pending=null,view='in',msg='',stat='',lastSync=0,askOut=false,askDel=false,em='',pwBusy=false;
 const btn=$('acctbtn'),box=$('acct'),note=$('fbnote');btn.hidden=false;if(note)note.hidden=false;
 
-const ERR={'auth/invalid-email':'Email không hợp lệ.','auth/missing-password':'Hãy nhập mật khẩu.','auth/weak-password':'Mật khẩu quá yếu, hãy dùng ít nhất 8 ký tự.','auth/email-already-in-use':'Email này đã có tài khoản. Hãy chuyển sang Đăng nhập.','auth/invalid-credential':'Sai email hoặc mật khẩu.','auth/wrong-password':'Sai email hoặc mật khẩu.','auth/user-not-found':'Sai email hoặc mật khẩu.','auth/too-many-requests':'Thử quá nhiều lần. Hãy đợi một lúc rồi thử lại.','auth/network-request-failed':'Không có kết nối mạng.','auth/popup-closed-by-user':'Bạn đã đóng cửa sổ đăng nhập.','auth/cancelled-popup-request':'Bạn đã đóng cửa sổ đăng nhập.','auth/popup-blocked':'Trình duyệt đã chặn cửa sổ đăng nhập. Hãy cho phép cửa sổ bật lên hoặc dùng email.','auth/unauthorized-domain':'Tên miền của web này chưa được thêm vào Authorized domains trong Firebase.','auth/operation-not-allowed':'Cách đăng nhập này chưa được bật trong Firebase (mục Authentication).','auth/password-does-not-meet-requirements':'Mật khẩu mới chưa đủ mạnh. Hãy thêm chữ hoa, số hoặc ký tự đặc biệt.','auth/user-token-expired':'Phiên đăng nhập đã hết hạn. Hãy đăng xuất rồi đăng nhập lại.','auth/user-disabled':'Tài khoản này đã bị vô hiệu hóa.','permission-denied':'Firestore chưa cho phép ghi dữ liệu. Hãy kiểm tra Security Rules.','unavailable':'Không kết nối được máy chủ. Thử lại sau.','offline':'Đang ngoại tuyến.'};
+const ERR={'auth/invalid-email':'Email không hợp lệ.','auth/missing-password':'Hãy nhập mật khẩu.','auth/weak-password':'Mật khẩu quá yếu, hãy dùng ít nhất 8 ký tự.','auth/email-already-in-use':'Email này đã có tài khoản. Hãy chuyển sang Đăng nhập.','auth/invalid-credential':'Sai email hoặc mật khẩu.','auth/wrong-password':'Sai email hoặc mật khẩu.','auth/user-not-found':'Sai email hoặc mật khẩu.','auth/too-many-requests':'Thử quá nhiều lần. Hãy đợi một lúc rồi thử lại.','auth/network-request-failed':'Không có kết nối mạng.','auth/popup-closed-by-user':'Bạn đã đóng cửa sổ đăng nhập.','auth/cancelled-popup-request':'Bạn đã đóng cửa sổ đăng nhập.','auth/popup-blocked':'Trình duyệt đã chặn cửa sổ đăng nhập. Hãy cho phép cửa sổ bật lên hoặc dùng email.','auth/unauthorized-domain':'Tên miền của web này chưa được thêm vào Authorized domains trong Firebase.','auth/operation-not-allowed':'Cách đăng nhập này chưa được bật trong Firebase (mục Authentication).','auth/password-does-not-meet-requirements':'Mật khẩu mới chưa đủ mạnh. Hãy thêm chữ hoa, số hoặc ký tự đặc biệt.','auth/user-token-expired':'Phiên đăng nhập đã hết hạn. Hãy đăng xuất rồi đăng nhập lại.','auth/user-disabled':'Tài khoản này đã bị vô hiệu hóa.','permission-denied':'Firestore chưa cho phép ghi dữ liệu. Hãy kiểm tra Security Rules.','unavailable':'Không kết nối được máy chủ. Thử lại sau.','offline':'Đang ngoại tuyến.','too-big':'Phần ghi chép đã vượt mức 1 MB mà một tài khoản lưu được. Dữ liệu trên máy này vẫn an toàn. Hãy xóa bớt ghi chép cũ hoặc sao lưu ra file.','no-room':'Máy này đã hết chỗ lưu nên chưa nhận được dữ liệu mới. Hãy xóa bớt ảnh cũ.','deadline-exceeded':'Mạng chậm quá, web sẽ tự thử lại.','aborted':'Máy chủ đang bận, web sẽ tự thử lại.','resource-exhausted':'Đã hết lượt đồng bộ miễn phí trong hôm nay. Mai web sẽ tự đồng bộ tiếp.'};
 const friendly=e=>ERR[e&&e.code]||('Có lỗi xảy ra'+(e&&e.code?' ('+e.code+')':'')+'.');
 
-/* Ảnh để riêng từng tài liệu vì mỗi tài liệu Firestore tối đa 1 MiB. */
-function split(d){const o=JSON.parse(JSON.stringify(d)),imgs={},lost=new Set(); // lost: ảnh máy này không đọc được, giữ nguyên bản trên đám mây
-(o.jars||[]).forEach(j=>{if(j.photo&&String(j.photo).startsWith('data:')){const k=('j_'+j.id).replace(/[^\w-]/g,'_');imgs[k]=j.photo;j.photo='@'+k}else if(isRef(j.photo)){const k=('j_'+j.id).replace(/[^\w-]/g,'_');lost.add(k);j.photo='@'+k}});
-(o.proofs||[]).forEach(p=>{if(p.img&&String(p.img).startsWith('data:')){const k=('p_'+p.id).replace(/[^\w-]/g,'_');imgs[k]=p.img;p.img='@'+k}else if(isRef(p.img)){const k=('p_'+p.id).replace(/[^\w-]/g,'_');lost.add(k);p.img='@'+k}});
-return{json:JSON.stringify(o),imgs,lost}}
-function join(json,imgs){const o=JSON.parse(json);
-(o.jars||[]).forEach(j=>{if(j.photo&&j.photo[0]==='@')j.photo=imgs[j.photo.slice(1)]||''});
-if(o.proofs)o.proofs=o.proofs.filter(p=>{if(p.img&&p.img[0]==='@')p.img=imgs[p.img.slice(1)]||'';return p.img});
-return o}
+/* ===== Gộp dữ liệu của nhiều máy =====
+Mỗi máy nhớ "bản gốc" (bản đồng bộ gần nhất). Khi đồng bộ, so bản trên máy và bản trên tài khoản với bản gốc để biết mỗi bên đã đổi gì, rồi giữ thay đổi của cả hai.
+Trên tài khoản, users/{uid} giữ phần chữ, users/{uid}/img/{mã} giữ từng ảnh (mỗi tài liệu Firestore tối đa 1 MiB).
+Mã ảnh hũ có kèm mã nội dung nên ảnh đã tải lên không bao giờ đổi, máy nào có rồi thì không phải tải lại. */
+const safe=k=>k.replace(/[^\w-]/g,'_'),tokenOf=(o,f,pre)=>o[f]?'@'+safe(pre==='p_'?'p_'+o.id:keyOf(o,f,pre)):'';
+const sorted=v=>Array.isArray(v)?v.map(sorted):v&&typeof v==='object'?Object.keys(v).sort().reduce((a,k)=>(a[k]=sorted(v[k]),a),{}):v;
+const same=(a,b)=>a===b||JSON.stringify(sorted(a))===JSON.stringify(sorted(b));
+const LISTS=['jars','tx','chi','lixi','shop','proofs'];
+/* Bỏ những thứ chỉ thuộc về một máy (hũ đang mở, hôm nay đã nhắc chưa) và các ô trống, để không đồng bộ thừa. */
+function tidy(o){delete o.sel;delete o.sample;o.jars=o.jars||[];
+for(const k of LISTS)if(k!=='jars'&&o[k]&&!o[k].length)delete o[k];
+if(o.remind){const{on,time}=o.remind;if(!on&&time==='20:00')delete o.remind;else o.remind={on,time}}
+if(o.days)o.days=[...new Set(o.days)].sort();return o}
+/* Bản chữ của dữ liệu trên máy, ảnh thay bằng "@mã". */
+const form=()=>tidy(JSON.parse(JSON.stringify({...data,jars:data.jars.map(j=>j.photo?{...j,photo:tokenOf(j,'photo','j_')}:j),proofs:(data.proofs||[]).map(p=>p.img?{...p,img:tokenOf(p,'img','p_')}:p)})));
+/* Máy chỉ đang có hũ ví dụ: bỏ phần ví dụ, giữ lại thứ người dùng đã tự nhập. */
+const noSample=o=>{const x={...o,jars:[]};for(const k of['tx','days','up'])delete x[k];if(!x.income)delete x.income;return x};
+const refs=o=>new Set([...o.jars.map(j=>j.photo),...(o.proofs||[]).map(p=>p.img)].filter(v=>v&&v[0]==='@').map(v=>v.slice(1)));
+
+const pick3=(b,l,c)=>same(l,c)||!same(l,b)?l:c; // cả hai cùng đổi thì lấy bản trên máy
+function mergeObj(b,l,c){const o={};for(const k of new Set([...Object.keys(c),...Object.keys(l)])){const v=pick3(b[k],l[k],c[k]);if(v!==undefined)o[k]=v}return o}
+const index=(l,key='id')=>{const m=new Map(),n={};for(const x of l||[]){const k=String(x[key]);n[k]=(n[k]||0)+1;m.set(k+'#'+n[k],x)}return m};
+function mergeList(b,l,c,key){const B=index(b,key),L=index(l,key),C=index(c,key),out=[];
+for(const k of new Set([...C.keys(),...L.keys()])){const x=B.get(k),y=L.get(k),z=C.get(k);
+if(y&&z)out.push(same(y,z)?z:mergeObj(x||z,y,z));
+else if(!x||!same(x,y||z))out.push(y||z)} // một bên xóa: chỉ xóa nếu bên kia không sửa gì
+return out}
+const effect=(tx,jar,till)=>(tx||[]).reduce((a,t)=>t.jar===jar&&(!till||t.d<=till)?a+(t.type==='in'?t.amt:-t.amt):a,0);
+/* Tiền trong hũ = số gốc + mọi lần cho ăn, mổ heo của cả hai máy (mỗi lần chỉ tính một lần) + phần sửa tay. */
+function sum3(b,l,c,at,till){const e=[at.b,at.l,at.c,at.m].map(t=>effect(t,at.id,till)),rl=l-b-e[1]+e[0],rc=c-b-e[2]+e[0];return Math.max(0,b+e[3]-e[0]+(rl||rc))}
+const valueAt=(j,d)=>{const h=j.hist||[];if(!h.length)return j.saved;let v=h[0][1];for(const[x,y]of h)if(x<=d)v=y;return v};
+function merge(b,l,c){const m={};
+for(const k of new Set([...Object.keys(c),...Object.keys(l)])){let v;
+if(LISTS.includes(k))v=mergeList(b[k],l[k],c[k]);
+else if(k==='days'){const B=b.days||[],L=l.days||[],C=c.days||[];v=[...new Set([...L,...C])].filter(d=>L.includes(d)&&C.includes(d)||!B.includes(d)).sort()}
+else if(k==='acc'||k==='remind')v=mergeObj(b[k]||{},l[k]||{},c[k]||{});
+else if(k==='cats'&&l.cats&&c.cats){v={};for(const t of['out','in'])v[t]=mergeList(b.cats?b.cats[t]:CATS[t].map(([k,i,n])=>({k,i,n})),l.cats[t],c.cats[t],'k')}
+else if(k==='seen')v=!!(l.seen||c.seen);
+else if(k==='ong'&&l.ong&&c.ong&&l.ong.d===c.ong.d&&c.ong.used)v=c.ong;
+else v=pick3(b[k],l[k],c[k]);
+if(v!==undefined)m[k]=v}
+const B=index(b.jars),L=index(l.jars),C=index(c.jars);
+for(const[k,j]of index(m.jars)){const y=L.get(k),z=C.get(k);if(!y||!z||same(y,z))continue;
+const x=B.get(k)||{...z,saved:z.saved-effect(c.tx,z.id),hist:null},at={id:j.id,b:B.get(k)?b.tx:[],l:l.tx,c:c.tx,m:m.tx};
+j.saved=sum3(x.saved,y.saved,z.saved,at);
+if(y.hist&&z.hist&&!same(y.hist,z.hist)&&!same(y.hist,x.hist)&&!same(z.hist,x.hist))
+j.hist=[...new Set([...y.hist,...z.hist].map(h=>h[0]))].sort().map(d=>[d,sum3(valueAt(x,d),valueAt(y,d),valueAt(z,d),at,d)]);
+if(j.hist&&j.hist.length)j.hist=[...j.hist.slice(0,-1),[j.hist[j.hist.length-1][0],j.saved]]}
+return tidy(m)}
+/* Hai bản chưa từng đồng bộ với nhau: dựng bản gốc sao cho không bên nào bị coi là đã xóa gì; chỗ khác nhau thì theo tài khoản. */
+function union(l,c){const b={jars:[]};
+for(const k of new Set([...Object.keys(c),...Object.keys(l)])){if(k==='days'||k==='seen')continue;
+if(LISTS.includes(k)){const C=index(c[k]);b[k]=[...index(l[k])].filter(([i])=>C.has(i)).map(x=>x[1])}
+else if(k==='cats'){if(l.cats&&c.cats){b.cats={};for(const t of['out','in']){const C=index(c.cats[t],'k');b.cats[t]=l.cats[t].filter(x=>C.has(x.k+'#1'))}}}
+else if(k==='acc'||k==='remind'){b[k]={};for(const f in c[k]||{})if((l[k]||{})[f]!==undefined)b[k][f]=l[k][f]}
+else if(c[k])b[k]=l[k]}
+b.jars=b.jars.map(j=>({...j,saved:j.saved-effect(l.tx,j.id)+effect(b.tx,j.id)}));return b}
 
 async function load(){
 if(sdk)return sdk;
@@ -1019,6 +1086,11 @@ let A,AU,FS;try{[A,AU,FS]=await Promise.all([import(BASE+'firebase-app.js'),impo
 const app=A.initializeApp(FB);
 return sdk={AU,FS,auth:AU.getAuth(app),db:FS.getFirestore(app)}}
 const D=(...p)=>sdk.FS.doc(sdk.db,...p),C=(...p)=>sdk.FS.collection(sdk.db,...p);
+
+const slow=(p,ms=45000)=>{let t;return Promise.race([p,new Promise((ok,no)=>{t=setTimeout(()=>no({code:'deadline-exceeded'}),ms)})]).finally(()=>clearTimeout(t))};
+/* Ghi bằng transaction để báo lỗi ngay khi mất mạng, thay vì treo chờ như setDoc. */
+const tx=(fn,ms)=>slow(sdk.FS.runTransaction(sdk.db,fn),ms);
+async function pool(list,n,fn){let i=0;await Promise.all(Array.from({length:Math.min(n,list.length)},async()=>{while(i<list.length)await fn(list[i++])}))}
 
 /* Hồ sơ cho trang quản lý (quan-ly.html): chỉ email và ngày giờ, không có hũ hay số tiền. Lỗi ở đây không được cản đồng bộ. */
 async function hello(u){
@@ -1029,60 +1101,134 @@ await FS.setDoc(D('profiles',u.uid),{email:u.email,via,created:FS.Timestamp.from
 setMeta({seenBy:u.uid,seenAt:Date.now()})}catch(e){}}
 const locked=async()=>{try{return(await sdk.FS.getDoc(D('locks',user.uid))).exists()}catch(e){return false}};
 
-async function push(){
-await picsReady;
-const FS=sdk.FS,uid=user.uid,m=meta(),rev=m.rev||Date.now(),{json,imgs,lost}=split(data);
-const cur=await FS.getDoc(D('users',uid));
-if(cur.exists()&&cur.data().rev!==m.base){pending=cur.data();return false}
-let hs=m.h;
-if(!hs){hs={};(await FS.getDocs(C('users',uid,'img'))).forEach(s=>{hs[s.id]=s.data().h})}
-for(const k of Object.keys(imgs)){const h=hash(imgs[k]);if(hs[k]===h)continue;
-if(imgs[k].length>900000)continue; // ảnh quá lớn cho một tài liệu
-await FS.setDoc(D('users',uid,'img',k),{d:imgs[k],h,t:Date.now()});hs[k]=h}
-for(const k of Object.keys(hs))if(!(k in imgs)&&!lost.has(k)){await FS.deleteDoc(D('users',uid,'img',k));delete hs[k]}
-await FS.setDoc(D('users',uid),{json,rev,v:1});
-setMeta({base:rev,h:hs,dirty:meta().rev!==rev});
-return true}
+/* Bản gốc của lần đồng bộ trước. */
+const setBase=(rev,o)=>{baseMem={uid:user.uid,rev,o};try{localStorage.setItem(BASEKEY,JSON.stringify(baseMem))}catch(e){try{localStorage.removeItem(BASEKEY)}catch(x){}}};
+function getBase(m){let b=null;try{b=JSON.parse(localStorage.getItem(BASEKEY))}catch(e){}
+const ok=x=>x&&x.uid===user.uid&&x.rev===m.base;return ok(b)?b.o:ok(baseMem)?baseMem.o:null}
 
-async function pull(c){
-const FS=sdk.FS,imgs={},hs={};
-(await FS.getDocs(C('users',user.uid,'img'))).forEach(s=>{const v=s.data();imgs[s.id]=v.d;hs[s.id]=v.h});
-const o=join(c.json,imgs);o.sample=false;
-await picsReady;await keep(o);
-localStorage.setItem(KEY,pack(o));data=o;await settle();
-setMeta({uid:user.uid,base:c.rev,rev:c.rev,dirty:false,h:hs});
-pending=null;location.reload()}
+/* Nghe tài khoản: máy khác vừa lưu là máy này nhận ngay. */
+const hush=()=>{if(live)live();live=null;latest=undefined;clearTimeout(timer)};
+function listen(){if(!user||closing)return;hush();const uid=user.uid;
+live=sdk.FS.onSnapshot(D('users',uid),{includeMetadataChanges:true},s=>{
+if(!user||user.uid!==uid)return;
+if(s.metadata.fromCache){latest=undefined;if(stat!=='conf'){stat='offline';paint()}return}
+const first=latest===undefined;latest=s.exists()?s.data():null;
+if(!latest&&meta().base&&!first){later(20000);return} // tài khoản có thể đang bị xóa ở máy khác, đừng vội ghi lại
+if(first||(latest?latest.rev:0)!==meta().base)sync()},
+e=>{live=null;latest=undefined;stat='err';msg=friendly(e);paint()})}
+const later=ms=>{clearTimeout(timer);timer=setTimeout(sync,ms)};
 
-async function sync(manual){
-if(!user||busy)return;
-const was=stat==='conf';busy=true;stat='sync';if(manual)msg='';paint();
-try{
-if(!sdk)await load();
+/* Đọc bản trên tài khoản. Bản web cũ lưu ảnh hũ với mã không kèm nội dung, phải tải ảnh về mới biết nó có đổi hay không. */
+let opened={};const got=new Map();
+async function readCloud(c){if(opened.rev===c.rev)return opened;
+const o=tidy(JSON.parse(c.json));let old=false;const drop=[...refs(o)];
+await pool(o.jars.filter(j=>j.photo==='@'+safe('j_'+j.id)),6,async j=>{const s=await slow(sdk.FS.getDocFromServer(D('users',user.uid,'img',j.photo.slice(1))));
+if(s.exists()){const v=s.data().d;j.photo='@'+safe('j_'+j.id+'_'+hash(v));got.set(j.photo.slice(1),v);old=true}});
+return opened={rev:c.rev,o,old,refs:drop}}
+
+/* Ảnh đang có trên máy, theo mã trên tài khoản. */
+const localPics=()=>new Map(slots(data).filter(([o,f])=>o[f]).map(([o,f,pre])=>[tokenOf(o,f,pre).slice(1),{v:o[f],k:keyOf(o,f,pre)}]));
+
+async function upload(o,known){const have=localPics(),sent=new Set(meta().up||[]);let n=0,big=0;
+const list=[...refs(o)].filter(k=>!known.has(k)&&!sent.has(k)).map(k=>[k,got.get(k)||(have.get(k)||{}).v]).filter(x=>isImg(x[1])).filter(x=>x[1].length<=900000||(big++,false));
+await pool(list,4,async([k,v])=>{await tx(async t=>{t.set(D('users',user.uid,'img',k),{d:v,h:hash(v),t:Date.now()})},90000);
+sent.add(k);setMeta({up:[...sent]});n++;if(list.length>3){prog=` Đã gửi ${n}/${list.length} ảnh.`;paint()}});
+prog='';return big}
+
+/* Đưa bản o vào máy và vẽ lại, không tải lại trang. */
+function apply(o){const have=localPics(),x=JSON.parse(JSON.stringify(o));x.sample=false;x.sel=data.sel;
+const r=data.remind;if(x.remind)x.remind.done=r&&r.on===x.remind.on&&r.time===x.remind.time?r.done:hm()>=x.remind.time?iso(new Date()):'';
+for(const[p,f]of slots(x)){if(!p[f]||p[f][0]!=='@')continue;const k=p[f].slice(1),h=have.get(k);
+if(h){p[f]=h.v;if(isImg(h.v))keys.set(p,h)}else p[f]=got.get(k)||'idb:'+k}
+if(!put(pack(x)))throw{code:'no-room'};
+loaded=true;graft(x);refresh();settle()}
+
+/* Tải những ảnh máy này chưa có, sau khi phần chữ đã hiện. */
+let fetching=false;const missing=new Set();
+async function getPics(){if(fetching||!user)return;fetching=true;const uid=user.uid;let n=0;
+try{const need=slots(data).filter(([o,f])=>isRef(o[f])).map(s=>[...s,tokenOf(...s).slice(1)]).filter(s=>!missing.has(s[3]));
+await pool(need,6,async([o,f,,k])=>{const was=o[f],s=await slow(sdk.FS.getDocFromServer(D('users',uid,'img',k)));
+if(gone||closing)return;if(!s.exists()){missing.add(k);return}
+if(o[f]===was){o[f]=s.data().d;if(++n%12===0)refresh()}});
+}catch(e){setTimeout(getPics,30000)}
+finally{fetching=false;if(n&&!gone){refresh();settle()}}}
+
+/* Đang gõ hoặc đang mở biểu mẫu thì khoan thay dữ liệu dưới tay người dùng. */
+const typing=()=>!document.hidden&&(Date.now()-typed<3000||$('dlg').open||$('cdlg').open);
+
+async function step(fresh){
+await picsReady;catchUp();
+let m=meta(),c=latest;const uid=user.uid;
+if(c===undefined||fresh){const s=await slow(sdk.FS.getDocFromServer(D('users',uid)),20000);c=s.exists()?s.data():null;if(live)latest=c}
+if(m.uid!==uid){setMeta({uid,base:0,rev:0,dirty:!data.sample,up:[],h:null});m=meta();baseMem=null}
+if(!c){
+if(data.sample){setMeta({dirty:false});return'ok'}
+if(m.base){await slow(sdk.AU.reload(user));setMeta({up:[]})}} // tài khoản đã bị xóa thì lệnh này báo lỗi và dừng ở đây
+else if(c.rev===m.base&&!m.dirty&&getBase(m))return'ok';
+const C=c?await readCloud(c):null;
+catchUp();const before=form();let l=before,b=null,o=l;
+if(C){b=getBase(m)||(c.rev===m.base?C.o:m.base&&!m.dirty?l:null);
+if(data.sample){l=noSample(l);b=union(l,C.o)}
+else if(!b){if(same(l,C.o))b=C.o;else{pending=c;return'conf'}}
+o=merge(b,l,C.o);
+if(!same(o,l)&&typing())return'typing'}
+let rev=c?c.rev:0,big=0;
+if(!C||C.old||!same(o,C.o)){
+const known=C?refs(C.o):new Set();if(C&&C.old)for(const k of got.keys())known.delete(k);
+const keep=refs(o),drop=C?C.refs.filter(k=>!keep.has(k)).slice(0,400):[];
+rev=Math.max(Date.now(),rev+1);const json=JSON.stringify({sample:false,...o});
+if(new Blob([json]).size>1000000)throw{code:'too-big'};
+big=await upload(o,known);
+const ref=D('users',uid),done=await tx(async t=>{const s=await t.get(ref);if((s.exists()?s.data().rev:0)!==(c?c.rev:0))return false;
+t.set(ref,{json,rev,v:1});drop.forEach(k=>t.delete(D('users',uid,'img',k)));return true});
+if(!done){latest=undefined;return'again'} // máy khác vừa ghi trước, đọc lại rồi gộp
+if(!latest||latest.rev<rev)latest={json,rev,v:1};setMeta({up:[]})}
+if(gone||closing||!user||user.uid!==uid)return'ok';
+catchUp();const now=form(),mine=same(now,before)?o:merge(before,now,o); // người dùng có thể vừa ghi thêm trong lúc gửi
+if(data.sample||!same(mine,now))apply(mine);
+setBase(rev,o);setMeta({uid,base:rev,rev,dirty:!same(mine,o),h:null});
+if(big)msg=`Có ${big} ảnh quá lớn nên chỉ nằm trên máy này.`;
+return'ok'}
+
+async function attempt(manual,fresh){
+const was=stat==='conf';
 if(!navigator.onLine)throw{code:'offline'};
-const cur=await sdk.FS.getDoc(D('users',user.uid)),c=cur.exists()?cur.data():null,m=meta();
-let conflict=false;
-if(m.uid!==user.uid){ // bản trên máy chưa thuộc tài khoản này
-if(!c){setMeta({uid:user.uid,base:0,rev:Date.now(),dirty:!data.sample,h:{}});if(!data.sample)conflict=!(await push())}
-else if(data.sample)return await pull(c);
-else{pending=c;conflict=true}
-}else if(!c){if(!data.sample){setMeta({base:0,dirty:true,h:{}});conflict=!(await push())}}
-else if(c.rev===m.base){if(m.dirty)conflict=!(await push())}
-else if(!m.dirty)return await pull(c);
-else{pending=c;conflict=true}
-if(conflict){stat='conf';view='conf';if(!box.open&&(manual||!was))box.showModal()}
-else{stat='ok';lastSync=Date.now();msg=''}
-}catch(e){stat=(e&&(e.code==='offline'||e.code==='unavailable'||e.code==='auth/network-request-failed'))?'offline':'err';msg=e&&e.code==='permission-denied'&&await locked()?'Tài khoản này đang bị người quản lý khóa nên không lưu lên được. Dữ liệu trên máy này vẫn còn.':friendly(e)}
-finally{busy=false}
-paint();
-if(stat==='ok'&&meta().dirty){clearTimeout(timer);timer=setTimeout(sync,1500)}}
+if(!sdk)await load();
+let r='again';for(let i=0;i<6&&r==='again';i++)r=await step(fresh||i>0);
+if(r==='conf'){stat='conf';view='conf';if(!box.open&&(manual||!was))box.showModal();return}
+if(r==='typing'){later(1500);return}
+if(r==='again'){later(5000);return}
+pending=null;if(view==='conf')view='acct';stat='ok';lastSync=Date.now();fails=0;
+if(meta().dirty)later(1500);
+missing.clear();getPics()}
+
+/* Mỗi lúc chỉ một lượt đồng bộ chạy, kể cả khi mở PiggyGo ở nhiều tab. */
+function sync(manual,fresh){
+manual=manual===true;if(!user||closing)return Promise.resolve();
+if(running){rerun=true;return running}
+clearTimeout(timer);if(manual)msg='';if(manual||stat!=='ok'&&stat!=='conf'){stat='sync';paint()}
+const go=()=>attempt(manual,manual||fresh===true);
+running=(navigator.locks?navigator.locks.request('piggygo-sync',{ifAvailable:true},k=>k?go():later(3000)):go()).catch(async e=>{
+const code=e&&e.code,net=['offline','unavailable','auth/network-request-failed','deadline-exceeded','aborted'].includes(code);
+stat=net&&code!=='aborted'?'offline':'err';msg=code==='permission-denied'&&await locked()?'Tài khoản này đang bị người quản lý khóa nên không lưu lên được. Dữ liệu trên máy này vẫn còn.':friendly(e);prog='';
+if(net&&navigator.onLine)later([3000,10000,30000,60000,300000][Math.min(fails++,4)]);
+else if(code==='resource-exhausted')later(3600000)
+}).finally(()=>{running=null;paint();if(rerun){rerun=false;later(50)}});
+return running}
+
+/* Người dùng đã chọn cách xử lý hai bản khác nhau: mỗi cách chỉ khác ở bản gốc đem ra so. */
+async function choose(a){if(running)await running;if(!pending)return;
+const c=(await readCloud(pending)).o,l=form();
+setBase(0,a==='useBoth'?union(l,c):a==='useCloud'?l:c);
+setMeta({uid:user.uid,base:0,dirty:true});pending=null;view='acct';stat='';await sync(true)}
 
 window.cloudChanged=()=>{ // được gọi mỗi khi web lưu dữ liệu trên máy
 const m=meta();if(!m.uid)return;
 setMeta({rev:Math.max(Date.now(),(m.rev||0)+1),dirty:true});
 if(stat==='conf')return;
-clearTimeout(timer);timer=setTimeout(sync,2000);paint()};
+if(running)rerun=true;else later(400)};
 
-const statText=()=>stat==='sync'?'Đang đồng bộ…':stat==='ok'?'Đã đồng bộ lúc '+new Date(lastSync).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}):stat==='offline'?'Đang ngoại tuyến. Thay đổi sẽ được đồng bộ khi có mạng.':stat==='conf'?'Cần chọn bản dữ liệu muốn giữ.':'Chưa đồng bộ được.';
+const statText=()=>stat==='sync'?'Đang đồng bộ…'+prog:stat==='ok'?'Đã đồng bộ lúc '+new Date(lastSync).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}):stat==='offline'?'Đang ngoại tuyến. Thay đổi sẽ được đồng bộ khi có mạng.':stat==='conf'?'Cần chọn bản dữ liệu muốn giữ.':'Chưa đồng bộ được.';
 const say=t=>{msg=t;const el=$('amsg');if(el)el.textContent=t};
 
 const hasPw=()=>!!user&&(user.providerData||[]).some(p=>p.providerId==='password');
@@ -1090,8 +1236,8 @@ const hasPw=()=>!!user&&(user.providerData||[]).some(p=>p.providerId==='password
 function html(){
 const m=meta();
 if(view==='conf'&&pending){let n='?';try{n=JSON.parse(pending.json).jars.length}catch(e){}
-return`<h2>Dữ liệu ở hai nơi khác nhau</h2><p>Trên máy này có <b>${(data.jars||[]).length}</b> hũ. Tài khoản của bạn đã có <b>${n}</b> hũ (cập nhật ${esc(new Date(pending.rev).toLocaleString('vi-VN'))}). Chọn bản muốn giữ, bản còn lại sẽ bị thay thế.</p>
-<div class="row" style="justify-content:flex-start"><button class="main" data-a="useCloud">Dùng dữ liệu của tài khoản</button><button data-a="useLocal">Dùng dữ liệu trên máy này</button></div>
+return`<h2>Dữ liệu ở hai nơi khác nhau</h2><p>Trên máy này có <b>${(data.jars||[]).length}</b> hũ. Tài khoản của bạn đã có <b>${n}</b> hũ (cập nhật ${esc(new Date(pending.rev).toLocaleString('vi-VN'))}). Gộp lại thì giữ được hũ, ảnh và khoản thu chi của cả hai nơi. Nếu chỉ dùng một bản, bản còn lại sẽ bị thay thế.</p>
+<button class="main" data-a="useBoth">Gộp cả hai</button><div class="row" style="justify-content:flex-start"><button data-a="useCloud">Chỉ dùng dữ liệu của tài khoản</button><button data-a="useLocal">Chỉ dùng dữ liệu trên máy này</button></div>
 <button data-a="backup">Sao lưu bản trên máy trước</button><p class="muted" role="status" id="amsg">${esc(msg)}</p>`}
 if(user&&view==='pwok')return`<h2>Đã đổi mật khẩu</h2><p role="status">Từ giờ hãy dùng mật khẩu mới để đăng nhập. Các máy khác đang dùng tài khoản này sẽ phải đăng nhập lại.</p><button class="main" data-a="acct">Xong</button>`;
 if(user&&view==='pw')return`<h2>Đổi mật khẩu</h2>
@@ -1156,24 +1302,20 @@ finally{pwBusy=b.disabled=false}}
 async function resetMine(){
 try{await sdk.AU.sendPasswordResetEmail(sdk.auth,user.email);say('Đã gửi thư đặt lại mật khẩu tới '+user.email+'. Hãy kiểm tra cả mục thư rác.')}catch(x){say(friendly(x))}}
 
-const wipe=async()=>{gone=true;try{localStorage.removeItem(KEY);localStorage.removeItem(MK)}catch(e){}try{await store('readwrite',s=>{s.clear()})}catch(e){}};
+const wipe=async()=>{gone=true;try{localStorage.removeItem(KEY);localStorage.removeItem(MK);localStorage.removeItem(BASEKEY)}catch(e){}try{await store('readwrite',s=>{s.clear()})}catch(e){}};
 async function out(){
 if(meta().dirty){await sync();if(meta().dirty&&!askOut){askOut=true;say('Còn thay đổi chưa đồng bộ lên tài khoản. Đăng xuất bây giờ sẽ làm mất chúng. Bấm lần nữa để vẫn đăng xuất.');paint();return}}
-try{await sdk.AU.signOut(sdk.auth)}catch(e){}
+closing=true;hush();try{await sdk.AU.signOut(sdk.auth)}catch(e){}
 await wipe();location.reload()}
 
 async function del(){
 if(!askDel){askDel=true;say('Việc này không thể hoàn tác. Bấm lần nữa để xóa vĩnh viễn.');paint();return}
 const t=Date.parse(user.metadata&&user.metadata.lastSignInTime);
 if(!(Date.now()-t<240000)){askDel=false;say('Vì lý do bảo mật, hãy đăng xuất, đăng nhập lại rồi xóa tài khoản ngay sau đó.');paint();return}
-try{const FS=sdk.FS,uid=user.uid;
+try{const FS=sdk.FS,uid=user.uid;closing=true;hush();
 const s=await FS.getDocs(C('users',uid,'img'));for(const d of s.docs)await FS.deleteDoc(d.ref);
 await FS.deleteDoc(D('users',uid));await FS.deleteDoc(D('profiles',uid)).catch(()=>{});await sdk.AU.deleteUser(user);
-await wipe();location.reload()}catch(x){askDel=false;say(friendly(x));paint()}}
-
-async function useLocal(){
-setMeta({uid:user.uid,base:pending.rev,rev:Math.max(Date.now(),(meta().rev||0)+1),dirty:true,h:null});
-pending=null;view='acct';stat='';await sync(true)}
+await wipe();location.reload()}catch(x){closing=askDel=false;listen();say(friendly(x));paint()}}
 
 box.addEventListener('click',async e=>{
 const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
@@ -1187,8 +1329,7 @@ else if(a==='sync')sync(true);
 else if(a==='out')out();
 else if(a==='del')del();
 else if(a==='backup')$('bexp').click();
-else if(a==='useCloud'){try{await pull(pending)}catch(x){say(friendly(x))}}
-else if(a==='useLocal'){try{await useLocal()}catch(x){say(friendly(x))}}});
+else if(a==='useBoth'||a==='useCloud'||a==='useLocal'){try{await choose(a)}catch(x){say(friendly(x))}}});
 box.addEventListener('submit',e=>{if(e.target.id==='aform'){e.preventDefault();doAuth(view==='up'?'up':'in')}else if(e.target.id==='pform'){e.preventDefault();changePw()}});
 box.addEventListener('change',e=>{if(e.target.id==='pshow')['pold','pnew','pnew2'].forEach(i=>{$(i).type=e.target.checked?'text':'password'})});
 box.addEventListener('input',e=>{if(e.target.id==='aem')em=e.target.value});
@@ -1198,11 +1339,14 @@ function start(){
 if(started||starting)return;starting=true;
 load().then(()=>{started=true;
 sdk.AU.onAuthStateChanged(sdk.auth,u=>{user=u;askOut=askDel=false;
-if(u){setMeta({email:u.email||'Google'});if(view!=='conf')view='acct';paint();hello(u);sync()}
-else{setMeta({email:''});if(view!=='up')view='in';stat='';paint()}})
+if(u){setMeta({email:u.email||'Google'});if(view!=='conf')view='acct';stat='sync';paint();hello(u);listen()}
+else{hush();if(gone)return;setMeta({email:''});if(view!=='up')view='in';stat='';paint()}})
 }).catch(()=>{stat='offline';paint()}).finally(()=>{starting=false})}
-addEventListener('online',()=>{if(!started){if(meta().email)start()}else sync()});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&user){hello(user);if(Date.now()-lastSync>30000)sync()}});
+addEventListener('online',()=>{fails=0;if(!started){if(meta().email)start()}else if(user)listen()});
+document.addEventListener('visibilitychange',()=>{if(!user)return;
+if(document.hidden){if(meta().dirty){clearTimeout(timer);sync()}} // sắp rời app: gửi ngay, không đợi
+else{hello(user);if(!live)listen();else if(Date.now()-lastSync>30000)sync(false,true)}});
+document.addEventListener('input',e=>{if(!box.contains(e.target))typed=Date.now()},true);
 paint();if(meta().email)start(); // khách chưa đăng nhập thì chưa tải thư viện Firebase
 })();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
