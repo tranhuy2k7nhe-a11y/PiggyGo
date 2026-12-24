@@ -82,6 +82,8 @@ label{display:grid;gap:5px;font-weight:600;margin-top:8px}progress{width:100%;he
 .pill{display:inline-block;border-radius:99px;padding:3px 14px;background:var(--soft);font-weight:700}
 #upd{position:fixed;z-index:15;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));width:max-content;max-width:calc(100% - 24px);display:flex;border-radius:12px;background:var(--gold);box-shadow:0 6px 24px #2a080866}
 #upd button{background:none;border-color:transparent;color:#3a1206}#upd button:focus-visible{outline-color:#3a1206;outline-offset:-4px}#updgo{text-align:left}#updx{flex:none;width:44px;padding:0}
+#appbar{display:flex;align-items:center;gap:10px;padding-block:8px;padding-inline:max(16px,calc((100% - 1160px)/2));background:var(--gold);color:#3a1206}#appbar p{flex:1;margin:0;font-weight:600;line-height:1.35}#appbar button{flex:none;background:#3a1206;border-color:#3a1206;color:#fff}#appbar #appx{width:44px;padding:0;background:none;border-color:transparent;color:#3a1206}#appbar button:focus-visible{outline-color:#3a1206}
+#inst ol{margin:12px 0;padding-left:1.4em}#inst li{margin:8px 0}#inst svg{width:1.25em;height:1.25em;vertical-align:-.25em}#inst .msg{font-weight:500;margin-bottom:14px}#inst .msg button{margin-top:10px}
 dialog{border:0;border-radius:16px;background:var(--card);color:var(--fg);width:min(460px,calc(100% - 32px));padding:24px}dialog:not([open]){display:none}dialog::backdrop{background:#2a0808b3}form{display:grid;gap:10px}
 dialog.center[open]{text-align:center;display:block}#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
 button[aria-pressed="true"]:not(.jarbtn):not([data-tab]){background:var(--accent);color:var(--on);border-color:var(--accent)}
@@ -119,6 +121,7 @@ header h1{font-size:1.45rem}header .hbtns button{padding-inline:12px;font-size:.
 <body>
 <main>
 <header><h1>PiggyGo</h1><nav class="tabs" aria-label="Mục"><button data-tab="home" aria-pressed="true">Hũ của tôi</button><button data-tab="viet" aria-pressed="false">Nếp Việt</button><button data-tab="stat" aria-pressed="false">Thống kê</button><button data-tab="play" aria-pressed="false">Khám phá</button><button data-tab="about" aria-pressed="false">Giới thiệu</button></nav><div class="hbtns"><button id="acctbtn" hidden>Đăng nhập</button><button class="main" id="add">Tạo hũ mới</button></div></header>
+<div id="appbar" hidden><p>Dùng PiggyGo như app trên điện thoại</p><button id="appget">Tải app</button><button id="appx" aria-label="Ẩn dòng này">✕</button></div>
 <div id="t-home" class="stack">
 <section class="shelf" id="shelf" aria-label="Danh sách hũ"></section>
 <p class="muted" id="sample">Các hũ bên dưới là ví dụ để xem thử. Bạn có thể sửa hoặc xóa.</p>
@@ -158,6 +161,7 @@ header h1{font-size:1.45rem}header .hbtns button{padding-inline:12px;font-size:.
 <h3>Giải pháp</h3><p>Mỗi mục tiêu là một chiếc hũ. Web tính số tiền cần, vẽ tiến độ và tạo động lực bằng chú heo.</p>
 <h3>Cách dùng</h3><ol><li>Tạo hũ với số tiền cần đạt và hạn.</li><li>Có thêm tiền thì “Cho heo ăn”, cần lấy ra thì “Mổ heo”.</li><li>Xem biểu đồ, chăm heo và nhận huy hiệu.</li></ol>
 <h3>Công nghệ</h3><p>HTML, CSS, JavaScript, SVG, localStorage và IndexedDB.<span id="fbnote" hidden> Tài khoản đồng bộ (tùy chọn) dùng Firebase của Google.</span></p><button id="again">Xem lại hướng dẫn</button>
+<div id="appbox"><h3>Tải app về điện thoại</h3><p class="muted">Có biểu tượng riêng trên màn hình chính, mở ra toàn màn hình và dùng được khi mất mạng.</p><button class="main" id="appget2">Tải app</button></div>
 <h3>Dung lượng lưu trữ</h3><p class="muted" id="space">Đang tính…</p>
 <h3>Sao lưu dữ liệu</h3><p class="muted">Tải dữ liệu về máy để chuyển thiết bị hoặc phòng khi xóa trình duyệt.</p>
 <div class="row" style="justify-content:flex-start"><button id="bexp">Xuất dữ liệu</button><button id="bimp">Nhập dữ liệu</button></div>
@@ -167,6 +171,7 @@ header h1{font-size:1.45rem}header .hbtns button{padding-inline:12px;font-size:.
 <dialog id="acct" aria-label="Tài khoản"></dialog>
 <dialog id="guide" class="center"><div style="font-size:3.5rem" id="gico"></div><h2 id="ghead"></h2><p id="gtext"></p><div class="row" style="justify-content:center"><button id="gskip">Bỏ qua</button><button class="main" id="gnext">Tiếp</button></div></dialog>
 <dialog id="brag" class="center"><div class="trophy" id="bragbody"></div><p class="muted">Chụp màn hình để khoe bạn bè nhé.</p><button class="main" id="bclose">Đóng</button></dialog>
+<dialog id="inst" aria-labelledby="ihead"><h2 id="ihead" tabindex="-1" autofocus style="outline:none">Tải PiggyGo về điện thoại</h2><div id="ibody"></div><div class="row" style="justify-content:flex-end"><button class="main" id="iclose">Đã hiểu</button></div></dialog>
 <dialog id="dlg"><form id="form">
 <h2 id="ftitle">Tạo hũ mới</h2>
 <label>Tên mục tiêu<input id="name" required maxlength="40"></label>
@@ -698,6 +703,33 @@ const start=performance.now();
 for(const b of bits){b.x+=b.vx;b.y+=b.vy;b.a+=.1;g.save();g.translate(b.x,b.y);g.rotate(b.a);g.fillStyle=b.col;g.fillRect(-4,-6,8,12);g.restore()}
 raf=requestAnimationFrame(step)})(start)}
 $('bexp').onclick=async()=>{await picsReady;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='PiggyGo-'+iso(today())+'.json';document.body.appendChild(a);a.click();a.remove();$('bmsg').textContent='Đã tạo file sao lưu.'};
+// Tải app về màn hình chính. Android có hộp cài đặt sẵn; iPhone không cho web tự mở nên phải chỉ từng bước.
+let askInstall=null;
+const isApp=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+const isAndroid=/Android/i.test(navigator.userAgent);
+const inOther=/Zalo|FBAN|FBAV|FB_IAB|Instagram|Messenger|\bLine\/|TikTok|musical_ly/i.test(navigator.userAgent);
+const barOff=()=>{try{return localStorage.getItem('piggygo-appbar')==='off'}catch(e){return false}};
+function appBar(){const app=isApp();$('appbox').hidden=app;$('appbar').hidden=app||barOff()||!(isIOS||isAndroid)}
+function installHTML(){
+const share='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>';
+if(inOther)return `<p>Bạn đang mở PiggyGo bên trong một ứng dụng khác nên chưa tải được.</p><ol><li>Bấm nút dưới đây để chép link.</li><li>Mở <b>${isIOS?'Safari':'Chrome'}</b>, dán link vào thanh địa chỉ.</li><li>Bấm <b>Tải app</b> lần nữa.</li></ol><p><button id="icopy">Chép link PiggyGo</button></p>`;
+if(isIOS){
+const first=/CriOS/.test(navigator.userAgent)?`Bấm nút <b>Chia sẻ</b> ${share} trên thanh địa chỉ.`:`Bấm nút <b>Chia sẻ</b> ${share}. Nếu không thấy, bấm <b>dấu ba chấm</b> cạnh thanh địa chỉ rồi chọn <b>Chia sẻ</b>.`;
+return `<p>iPhone không cho web tự cài, bạn làm 3 bước này nhé:</p><ol><li>${first}</li><li>Kéo xuống, chọn <b>Thêm vào MH chính</b> (có máy ghi “Thêm vào Màn hình chính”). Nếu chưa thấy, bấm <b>Xem thêm</b> hoặc dấu ba chấm.</li><li>Bấm <b>Thêm</b> ở góc trên bên phải.</li></ol>`+
+(data.sample?'':'<div class="msg">Hũ bạn đã tạo ở đây không tự sang app. Hãy xuất dữ liệu trước, rồi trong app vào <b>Giới thiệu</b>, bấm <b>Nhập dữ liệu</b> và chọn file đó.<br><button id="iexp">Xuất dữ liệu</button></div>')}
+if(isAndroid)return '<ol><li>Bấm <b>dấu ba chấm</b> ở góc trình duyệt.</li><li>Chọn <b>Thêm vào màn hình chính</b> hoặc <b>Cài đặt ứng dụng</b>.</li><li>Bấm <b>Cài đặt</b> để xác nhận.</li></ol>';
+return `<p>Mở link này trên điện thoại rồi bấm <b>Tải app</b>:</p><p class="msg" style="overflow-wrap:anywhere">${appURL().replace(/index\.html$/,'')}</p><p><button id="icopy">Chép link PiggyGo</button></p>`}
+async function getApp(){
+if(askInstall){const p=askInstall;askInstall=null;try{await p.prompt();return}catch(e){}}
+$('ibody').innerHTML=installHTML();
+if($('iexp'))$('iexp').onclick=()=>{$('bexp').click();$('iexp').textContent='Đã tạo file sao lưu'};
+if($('icopy'))$('icopy').onclick=async()=>{const u=appURL().replace(/index\.html$/,'');try{await navigator.clipboard.writeText(u);$('icopy').textContent='Đã chép link'}catch(e){prompt('Chép link này:',u)}};
+$('inst').showModal()}
+$('appget').onclick=$('appget2').onclick=getApp;$('iclose').onclick=()=>$('inst').close();
+$('appx').onclick=()=>{try{localStorage.setItem('piggygo-appbar','off')}catch(e){}appBar()};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();askInstall=e});
+addEventListener('appinstalled',()=>{askInstall=null;$('appbar').hidden=true});
+appBar();
 $('bimp').onclick=()=>$('bfile').click();
 $('bfile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
 r.onload=async()=>{const old=data;try{const o=JSON.parse(r.result);if(!o||!Array.isArray(o.jars))throw 0;o.sample=false;await picsReady;$('bmsg').textContent='Đang nhập dữ liệu…';await keep(o);data=o;if(!save())throw 1;await settle();$('bmsg').textContent='Đã nhập dữ liệu, đang tải lại…';setTimeout(()=>location.reload(),600)}catch(x){data=old;$('bmsg').textContent='File không hợp lệ hoặc trình duyệt không lưu được.'}};
