@@ -92,7 +92,9 @@ table{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:t
 .bars{width:45%;min-width:70px}.bars i{display:block;height:7px;border-radius:4px;margin:2px 0}.tx{flex-wrap:nowrap;padding:10px 0;border-bottom:1px solid var(--line)}
 .album{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:10px}.album figure{margin:0;font-size:.88rem}.album img{width:100%;height:140px;object-fit:cover;border-radius:10px}.day{margin-top:20px}
 .thumb{display:block;width:100%;padding:0;border:0;border-radius:10px;background:none}.thumb img{display:block}#vimg{max-width:100%;max-height:55vh;border-radius:10px}
-#movie{width:100%;max-width:300px;height:auto;border-radius:12px}#vdown{color:var(--accent);font-weight:700}
+.film{display:grid;grid-template-columns:1.35fr 1fr;gap:18px 32px;align-items:start;margin-top:6px}.film fieldset{border:0;margin:0 0 14px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;align-items:end}.film .chk{display:flex;gap:10px;align-items:center;min-height:44px}
+.film #vmake,#vdone{margin-top:12px}#vrun{display:flex;gap:14px;align-items:center;margin-top:12px}.screen{text-align:center}#movie,#vplay{width:auto;max-width:100%;max-height:min(70vh,560px);border-radius:12px}
+.btn{display:inline-flex;align-items:center;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 16px;color:var(--fg);font-weight:600;text-decoration:none}.btn:hover{border-color:var(--accent)}.btn.go{background:var(--accent);border-color:var(--accent);color:var(--on)}
 #wardpig svg{height:auto}#ward{gap:8px}
 #acct[open]{display:grid;gap:12px}#acct h2,#acct p{margin:0}#acct .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}#acct button{width:100%}#acct .row button{flex:1 1 140px;width:auto}
 #acct details{border:1px solid var(--line);border-radius:10px;padding:10px 12px}#acct summary{cursor:pointer;font-weight:700}#acct details button{margin-top:10px}#acct [role=status]:empty{display:none}
@@ -107,7 +109,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:t
 #dips{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
 @media (max-width:860px){#dips{grid-template-columns:minmax(0,1fr)}
 .hero{grid-template-columns:minmax(0,1fr);padding-top:14px;gap:0;min-height:0}.art{min-height:350px;margin-inline:-16px;margin-top:20px}
-.split{grid-template-columns:minmax(0,1fr)}
+.split,.film{grid-template-columns:minmax(0,1fr)}
 header{gap:4px 8px;padding-bottom:4px}header .tabs{order:3;flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none}header .tabs button{flex:none;padding-inline:10px}}
 @media (max-width:520px){.quick{grid-template-columns:repeat(3,1fr)}.stats{grid-template-columns:minmax(0,1fr)}.stats>div{padding:12px 18px}.stats>div+div{border-left:0;border-top:1px solid var(--line)}
 header h1{font-size:1.45rem}header .hbtns button{padding-inline:12px;font-size:.92rem}.tre{grid-template-columns:minmax(0,1fr);gap:0}.list .n{width:52px;font-size:1.6rem}.card{padding:16px}.badges{grid-template-columns:repeat(2,1fr)}h2{font-size:1.5rem}}
@@ -143,7 +145,12 @@ header h1{font-size:1.45rem}header .hbtns button{padding-inline:12px;font-size:.
 <section class="card center"><h3>Vòng quay thử thách</h3><div class="wheelbox"><span aria-hidden="true">▼</span><div id="wheel"></div></div><button class="main" id="spin">Quay</button><p class="msg" id="task" aria-live="polite">Quay để nhận thử thách hôm nay.</p><div id="proofbox" hidden><label>📸 Làm xong thì gửi ảnh minh chứng<input id="proof" type="file" accept="image/*"></label></div><p id="pmsg" role="status"></p></section>
 <section class="card center"><h3>Tủ phụ kiện</h3><div id="wardpig"></div><div id="ward" class="row" style="justify-content:center"></div><p class="muted">Mở khóa bằng tiến độ hũ cao nhất, kỷ lục chuỗi ngày và số ảnh minh chứng. Khăn đóng mở khi ghi phong bì đầu tiên vào sổ hiếu hỉ.</p></section>
 </div>
-<section class="card center"><h3>Video hành trình</h3><label>Mở khóa khi đủ<select id="vneed"><option value="3">3 ngày có ảnh</option><option value="7" selected>7 ngày có ảnh</option><option value="14">14 ngày có ảnh</option><option value="30">30 ngày có ảnh</option></select></label><p class="muted" id="vstat" role="status"></p><button class="main" id="vmake">Tạo video</button><canvas id="movie" width="540" height="720" hidden role="img" aria-label="Video hành trình tiết kiệm"></canvas><a id="vdown" hidden>Tải video về máy</a></section>
+<section class="card"><h3>Video hành trình</h3><p class="muted">Ghép ảnh minh chứng thành video có nhạc để giữ lại hoặc khoe bạn bè.</p><div class="film"><div>
+<label>Mở khóa khi đủ<select id="vneed"><option value="3">3 ngày có ảnh</option><option value="7" selected>7 ngày có ảnh</option><option value="14">14 ngày có ảnh</option><option value="30">30 ngày có ảnh</option></select></label>
+<fieldset id="vopts"><label class="wide">Tên video<input id="vtitle" maxlength="50" placeholder="Hành trình PiggyGo"></label><label>Khung hình<select id="vshape"><option value="tall">Dọc (TikTok)</option><option value="square">Vuông</option></select></label><label>Nhạc nền<select id="vtune"><option value="fun">Rộn ràng</option><option value="calm">Êm dịu</option><option value="">Không nhạc</option></select></label><label>Ảnh đưa vào<select id="vpick"><option value="day">Mỗi ngày 1</option><option value="30">30 ngày qua</option><option value="all">Tất cả ảnh</option></select></label><label>Tốc độ<select id="vspeed"><option value="3">Chậm</option><option value="2">Vừa</option><option value="1.2">Nhanh</option></select></label><label>Tiến độ hũ<select id="vjar"></select></label><label class="chk"><input type="checkbox" id="vcash">Hiện số tiền trong video</label></fieldset>
+<p class="muted" id="vstat" role="status"></p><div id="vrun" hidden><progress id="vbar" max="1" value="0" aria-label="Tiến độ ghi video"></progress><button id="vstop">Dừng</button></div>
+<div class="row" id="vdone" style="justify-content:flex-start" hidden><button class="main" id="vshare">Chia sẻ</button><a id="vdown" class="btn">Tải về máy</a></div><button class="main" id="vmake">Tạo video</button></div>
+<div class="screen"><canvas id="movie" width="720" height="1280" hidden role="img" aria-label="Video hành trình tiết kiệm"></canvas><video id="vplay" controls playsinline hidden></video></div></div></section>
 <section class="card"><h3>Album minh chứng</h3><div class="row" style="justify-content:flex-start;margin-top:8px"><label for="aday">Xem ngày</label><input id="aday" type="date" style="width:auto"><button id="aall">Xem tất cả</button></div><div id="album"></div></section></div>
 <div id="t-about" class="stack" hidden>
 <section class="card"><h2>PiggyGo là gì?</h2><p>PiggyGo giúp bạn theo dõi tiền để dành cho từng mục tiêu. Trang chỉ ghi chép và tính toán, không giữ hay chuyển tiền thật.</p>
@@ -479,31 +486,153 @@ const pick=$('aday').value;
 const body=Object.keys(days).filter(d=>!pick||d===pick).map(d=>`<h3 class="day">${d===iso(today())?'Hôm nay, ':''}${new Date(d+'T00:00:00').toLocaleDateString('vi-VN')} <span class="muted">(${days[d].length} ảnh)</span></h3><div class="album">${days[d].map(x=>`<figure><button class="thumb" data-view="${x.id}" aria-label="Xem ảnh lớn"><img alt="Minh chứng: ${esc(x.task)}" loading="lazy" src="${esc(pic(x.img))}"></button><figcaption><b>${esc(x.task)}</b><br><span class="muted">${new Date(x.id).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}</span><br><button data-rm="${x.id}">Xóa</button></figcaption></figure>`).join('')}</div>`).join('');
 $('album').innerHTML=head+(body||(pick&&l.length?'<p class="muted">Ngày này chưa có ảnh.</p>':'<p class="muted">Chưa có ảnh. Quay một thử thách, làm xong rồi gửi ảnh vào đây.</p>'))}
 let seen=0,shown=[];
-let filming=false;
+/* ===== Video hành trình: vẽ từng khung lên canvas rồi ghi lại kèm nhạc ===== */
+let filming=false,stopFilm=null,film=null;
+// Ảnh chưa nạp xong từ kho thì chưa dùng được, bỏ qua
+const picSrc=x=>/^(data|blob):/.test(x.img||'')?x.img:'';
 function journey(){const by={};proofs().slice().sort((a,b)=>a.id-b.id).forEach(x=>by[iso(new Date(x.id))]=x);return Object.keys(by).sort().map(d=>by[d])}
-function movieState(){if(filming)return;const n=journey().length,need=data.vneed||7;$('vneed').value=need;$('vmake').disabled=n<need;
-$('vstat').textContent=n<need?`🔒 Đã có ${n}/${need} ngày. Còn ${need-n} ngày nữa là tạo được video.`:`Đã có ${n} ngày. Video dùng ảnh mới nhất của mỗi ngày.`}
+const VOPT={title:'',shape:'tall',speed:'2',pick:'day',tune:'fun',jar:'cur',cash:false};
+const vopt=()=>Object.assign({},VOPT,data.video);
+// Danh sách ảnh đưa vào video. "Ngày k" luôn đếm trên toàn bộ hành trình.
+function reel(o){const days=journey(),no={};days.forEach((x,i)=>no[iso(new Date(x.id))]=i+1);
+let l=o.pick==='all'?proofs().slice().sort((a,b)=>a.id-b.id):days;
+if(o.pick==='30')l=l.filter(x=>todayNo()-dayNo(iso(new Date(x.id)))<30);
+return l.map(x=>({src:picSrc(x),task:x.task,day:iso(new Date(x.id)),n:no[iso(new Date(x.id))]})).filter(x=>x.src)}
+const OPEN=2.4,END=3.6,clip=s=>s<60?`${Math.round(s)} giây`:`${Math.floor(s/60)} phút ${Math.round(s%60)} giây`;
+function movieState(){if(filming)return;const n=journey().length,need=data.vneed||7,o=vopt(),lock=n<need,l=reel(o).length;$('vneed').value=need;
+for(const[id,k]of[['vtitle','title'],['vshape','shape'],['vspeed','speed'],['vpick','pick'],['vtune','tune']])if(document.activeElement!==$(id))$(id).value=o[k];
+$('vjar').innerHTML='<option value="cur">Hũ đang mở</option>'+data.jars.map(j=>`<option value="${esc(j.id)}">${esc(j.name)}</option>`).join('')+'<option value="">Không hiện hũ</option>';
+$('vjar').value=o.jar===''||data.jars.some(j=>j.id===o.jar)?o.jar:'cur';$('vcash').checked=o.cash;$('vcash').disabled=o.jar==='';
+$('vmake').disabled=!lock&&!l;$('vmake').textContent=lock?'Xem video mẫu':'Tạo video';
+$('vstat').textContent=lock?`🔒 Đã có ${n}/${need} ngày. Còn ${need-n} ngày nữa là tạo được video của bạn.`:l?`Có ${l} ảnh, video dài khoảng ${clip(OPEN+END+l*o.speed)}.`:'30 ngày gần đây chưa có ảnh nào. Hãy chọn cách lấy ảnh khác.'}
 $('vneed').onchange=e=>{data.vneed=+e.target.value;save();movieState()};
+$('vopts').onchange=()=>{data.video={title:$('vtitle').value.trim(),shape:$('vshape').value,speed:$('vspeed').value,pick:$('vpick').value,tune:$('vtune').value,jar:$('vjar').value,cash:$('vcash').checked};save();movieState()};
 const load=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
-function wrap(g,t,y){const w=t.split(' ');let line='';for(const x of w){if(g.measureText(line+x).width>480&&line){g.fillText(line,270,y);y+=36;line=''}line+=x+' '}g.fillText(line,270,y)}
-$('vmake').onclick=async()=>{const list=journey();if(filming||list.length<(data.vneed||7))return;filming=true;$('vmake').disabled=true;$('vdown').hidden=true;
-try{const imgs=await Promise.all(list.map(x=>load(x.img))),c=$('movie'),g=c.getContext('2d');c.hidden=false;
-const SEC=1.6,total=(list.length+2)*SEC;
-const frame=t=>{const k=Math.floor(t/SEC),p=(t%SEC)/SEC;g.globalAlpha=1;g.fillStyle='#84131a';g.fillRect(0,0,540,720);g.textAlign='center';g.fillStyle='#fff';g.globalAlpha=Math.min(1,p*4);
-if(k===0||k>list.length){g.font='90px sans-serif';g.fillText(k?'🏆':'🐷',270,290);g.font='bold 40px sans-serif';g.fillText(k?'Giỏi lắm!':'Hành trình PiggyGo',270,390);g.font='28px sans-serif';g.fillText(k?`${list.length} ngày kiên trì tiết kiệm`:`${list.length} ngày có minh chứng`,270,445)}
-else{const x=list[k-1],im=imgs[k-1],z=Math.min(500/im.width,500/im.height)*(1+p*.05),w=im.width*z,h=im.height*z;
-g.save();g.beginPath();g.rect(20,90,500,500);g.clip();g.drawImage(im,270-w/2,340-h/2,w,h);g.restore();
-g.font='bold 34px sans-serif';g.fillText(`Ngày ${k} · ${new Date(x.id).toLocaleDateString('vi-VN')}`,270,58);g.font='28px sans-serif';wrap(g,x.task,635)}};
-let rec=null,chunks=[];frame(0);
-if(window.MediaRecorder&&c.captureStream){const type=['video/mp4','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));if(type){rec=new MediaRecorder(c.captureStream(30),{mimeType:type});rec.ondataavailable=e=>chunks.push(e.data);rec.start()}}
-$('vstat').textContent=`Đang chiếu và ghi video (${Math.ceil(total)} giây). Giữ trang mở nhé.`;
-await new Promise(done=>{const t0=performance.now();(function step(now){const t=Math.max(0,(now-t0)/1000);if(t>=total)return done();frame(t);requestAnimationFrame(step)})(t0)});
-let msg='Chiếu xong. Bấm “Tạo video” để xem lại.';
-if(rec){await new Promise(r=>{rec.onstop=r;rec.stop()});
-if(location.protocol==='file:'){const a=$('vdown');a.href=URL.createObjectURL(new Blob(chunks,{type:rec.mimeType}));a.download='PiggyGo-hanh-trinh.'+(rec.mimeType.includes('mp4')?'mp4':'webm');a.hidden=false;msg='Video đã xong, bấm để tải về.'}
-else msg+=' Muốn tải video, hãy mở file PiggyGo.html trên máy.'}
-filming=false;movieState();$('vstat').textContent=msg}
-catch(e){filming=false;movieState();$('vstat').textContent='Không tạo được video trên trình duyệt này.'}};
+const svgPic=(s,w,h)=>load('data:image/svg+xml,'+encodeURIComponent(s.replace(/^<svg([^>]*)>/,(m,a)=>`<svg xmlns="http://www.w3.org/2000/svg"${a.replace(/ (width|height|style|class)="[^"]*"/g,'')} width="${w}" height="${h}">`)));
+// Xuống dòng cho vừa bề ngang, quá số dòng thì thêm dấu ba chấm
+function wrap(g,t,x,y,w,lh,max){const out=[];let line='';
+for(const word of t.split(/\s+/)){const next=line?line+' '+word:word;if(line&&g.measureText(next).width>w){out.push(line);line=word}else line=next}
+out.push(line);if(out.length>max){out.length=max;out[max-1]+='…'}
+out.forEach((s,i)=>g.fillText(s,x,y+i*lh,w));return out.length}
+const SERIF='"Yeseva One",Georgia,serif',SANS='"Be Vietnam Pro",system-ui,sans-serif';
+const ease=p=>1-Math.pow(1-Math.max(0,Math.min(1,p)),3);
+
+/* Nhạc nền tự tạo bằng Web Audio theo thang âm ngũ cung, không dùng bản nhạc của ai */
+function band(ctx,out,tune,total){
+const fun=tune==='fun',beat=fun?.25:.42,scale=[0,2,5,7,9],hz=n=>261.63*Math.pow(2,(Math.floor(n/5)*12+scale[(n%5+5)%5])/12);
+const A=fun?[5,null,7,6,5,null,3,null,4,5,3,2,3,null,null,null,5,null,7,8,7,null,5,null,6,5,4,3,5,null,null,null]:[5,null,null,3,4,null,2,null,3,null,null,null,1,null,2,null,5,null,null,7,6,null,5,null,3,null,4,null,5,null,null,null];
+const B=fun?[8,null,7,null,5,7,8,null,7,5,3,null,5,null,null,null,6,null,5,3,2,null,3,5,4,3,2,1,0,null,null,null]:[8,null,null,7,5,null,6,null,7,null,null,null,5,null,3,null,4,null,null,5,3,null,2,null,1,null,2,null,0,null,null,null];
+const song=[...A,...A,...B,...A],bass=[0,-2,-3,0];
+const vol=ctx.createGain(),echo=ctx.createDelay(1),wet=ctx.createGain(),t0=ctx.currentTime+.05;
+vol.gain.setValueAtTime(.8,t0);vol.gain.setValueAtTime(.8,t0+Math.max(0,total-2));vol.gain.linearRampToValueAtTime(0,t0+total);
+echo.delayTime.value=beat*1.5;wet.gain.value=.22;vol.connect(out);vol.connect(echo);echo.connect(wet);wet.connect(out);
+const note=(type,f,t,len,loud,drop)=>{const o=ctx.createOscillator(),v=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(drop)o.frequency.exponentialRampToValueAtTime(drop,t+len*.6);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(loud,t+.008);v.gain.exponentialRampToValueAtTime(.0008,t+len);o.connect(v);v.connect(vol);o.start(t);o.stop(t+len+.02)};
+let i=0;
+return{t0,fill(now){ // chỉ xếp trước nửa giây nên video dài cũng nhẹ
+for(;i*beat<Math.min(now+.6,total-.4);i++){const t=t0+i*beat,n=song[i%song.length];
+if(n!==null){note('triangle',hz(n),t,fun?.7:1.5,.3);note('sine',hz(n)*2,t,fun?.35:.8,.1)}
+if(i%8===0)note('sine',hz(bass[Math.floor(i/8)%4])/2,t,beat*7,.24);
+if(fun&&(i%8===0||i%8===3||i%8===6))note('sine',i%8?210:150,t,.16,.3,i%8?120:62)}}}}
+
+// Chọn kiểu file: ưu tiên MP4 H.264 vì điện thoại và Zalo, Facebook, TikTok đều mở được
+const filmType=sound=>(sound?['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1.42E01F,opus']:['video/mp4;codecs=avc1.42E01F','video/mp4;codecs=avc1.42E01E']).concat('video/mp4','video/webm').find(t=>MediaRecorder.isTypeSupported(t));
+
+async function stage(o,list,demo){ // chuẩn bị hình rồi trả về hàm vẽ khung tại giây t
+const W=720,H=o.shape==='tall'?1280:720,tall=H>W,SEC=+o.speed,total=OPEN+END+list.length*SEC,c=$('movie'),g=c.getContext('2d');
+c.width=W;c.height=H;
+const j=o.jar===''?null:data.jars.find(x=>x.id===o.jar)||cur(),title=o.title||'Hành trình PiggyGo',days=new Set(list.map(x=>x.day)).size;
+try{await Promise.race([Promise.all(['60px '+SERIF,'30px '+SANS,'700 30px '+SANS].map(f=>document.fonts.load(f,title+' ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ 0123456789'))),new Promise(r=>setTimeout(r,2500))])}catch(e){}
+// Phong cảnh đi dần từ Hà Giang tới Cà Mau theo độ dài video
+const last=VN.S.length-1,place=k=>list.length<2?(k<0?0:last):Math.round(Math.max(0,Math.min(1,k/(list.length-1)))*last);
+const bgs=[];for(const i of new Set([0,last,...list.map((_,k)=>place(k))])){const im=await svgPic(VN.svg(i,tall?'680 0 293 520':'560 0 520 520'),W,H),b=document.createElement('canvas');b.width=W;b.height=H;const q=b.getContext('2d');q.drawImage(im,0,0,W,H);
+const s=q.createLinearGradient(0,0,0,H);s.addColorStop(0,'rgba(110,15,20,.8)');s.addColorStop(.45,'rgba(110,15,20,.3)');s.addColorStop(.72,'rgba(110,15,20,.45)');s.addColorStop(1,'rgba(90,10,16,.94)');q.fillStyle=s;q.fillRect(0,0,W,H);bgs[i]=b}
+const p=j?pct(j):0,PH=tall?430:270,pig=await svgPic(pigSVG(Math.max(50,p),'happy'),PH*200/176,PH),JH=tall?480:300;
+const jar=j&&await svgPic(jarSVG(j,170).replace(/translateY\([^)]*\)/,`translateY(${(1-p/100)*130}px)`).replace(/var\(--glass\)/g,'#ffe6d2'),JH*.7,JH);
+// Hũ đạt bao nhiêu phần trăm vào ngày chụp ảnh. Chưa có ghi chép thì không hiện.
+const at=d=>{const h=(j&&j.hist||[]).filter(a=>a[0]<=d).pop();return h?Math.max(0,Math.min(100,h[1]/j.target*100)):null};
+const lv=list.map(x=>demo||!j?null:at(x.day));
+const pics={},want=k=>{if(list[k]&&!(k in pics)){pics[k]=null;return load(list[k].src).then(i=>{pics[k]=i},()=>{pics[k]=false})}};
+await Promise.all([want(0),want(1)]);
+const back=(k,a)=>{const b=bgs[place(k)];if(a<=0||!b)return;g.globalAlpha=a;g.drawImage(b,0,0);g.globalAlpha=1};
+const text=(s,x,y,f,col,w=W-80)=>{g.font=f;g.fillStyle=col;g.fillText(s,x,y,w)};
+const MW=tall?600:560,MH=tall?720:380,CAP=tall?196:134,CY=tall?590:300;
+function print(k,q,a,dx,tilt){ // một tấm ảnh in viền trắng, chú thích nằm ngay trên viền
+const x=list[k],im=pics[k],r=im?im.width/im.height:1,w0=Math.min(MW,MH*r),w=Math.max(w0,tall?430:360),h=Math.min(MH,w0/r),pw=w+40,ph=h+20+CAP;
+g.save();g.globalAlpha=a;g.translate(W/2+dx,CY);g.rotate(tilt);
+g.fillStyle='rgba(50,5,8,.35)';g.fillRect(-pw/2+8,-ph/2+12,pw,ph);g.fillStyle='#fffdf8';g.fillRect(-pw/2,-ph/2,pw,ph);
+g.fillStyle='#fbefec';g.fillRect(-w/2,-ph/2+20,w,h);
+if(im){g.save();g.beginPath();g.rect(-w/2,-ph/2+20,w,h);g.clip();const z=1+q*.06;g.drawImage(im,-w0*z/2,-ph/2+20+h/2-h*z/2,w0*z,h*z);g.restore()}
+const y=-ph/2+20+h,s=tall?1:.78;g.textAlign='left';
+text(`Ngày ${x.n}`,-w/2,y+58*s,`${46*s}px ${SERIF}`,'#a01b1d',w*.55);g.textAlign='right';text(vnDate(x.day),w/2,y+56*s,`${27*s}px ${SANS}`,'#6f5450',w*.42);
+g.textAlign='left';g.font=`600 ${31*s}px ${SANS}`;g.fillStyle='#2c1614';wrap(g,x.task,-w/2,y+106*s,w,40*s,2);g.restore()}
+function meter(k,q){const b=lv[k];if(b===null||b===undefined)return;const a=k&&lv[k-1]!==null?lv[k-1]:b,v=a+(b-a)*ease(q*1.6),y=tall?1130:652,s=tall?1:.8;
+g.textAlign='left';text(`Hũ ${j.name}`,60,y,`600 ${31*s}px ${SANS}`,'#fff',W-240);g.textAlign='right';text(Math.floor(v)+'%',W-60,y,`700 ${38*s}px ${SANS}`,'#f4b92f');
+const by=y+22*s,bh=16*s;for(const[w,f]of[[W-120,'rgba(255,255,255,.28)'],[(W-120)*v/100,'#f4b92f']])if(w>0){g.fillStyle=f;g.beginPath();g.rect(60,by,w,bh);g.fill()}}
+function frame(t){g.globalAlpha=1;
+if(t<OPEN){back(-1,1); // khung đầu có sẵn chữ vì các ứng dụng lấy nó làm ảnh bìa
+g.textAlign='center';g.font=`${tall?74:60}px ${SERIF}`;g.fillStyle='#fff';const lh=tall?88:70,n=wrap(g,title,W/2,tall?270:130,W-90,lh,3);
+text(demo?'Video mẫu':`${days} ngày có ảnh minh chứng`,W/2,(tall?270:130)+n*lh-(tall?16:20),`600 ${tall?34:28}px ${SANS}`,'#ffe3b0');
+const y=H-PH-(tall?230:50)+Math.sin(t*5)*8;g.drawImage(pig,W/2-PH*100/176,y,PH*200/176,PH);g.globalAlpha=1;return}
+const k=Math.floor((t-OPEN)/SEC);
+if(k<list.length){const u=t-OPEN-k*SEC,q=u/SEC,e=ease(u/.55),side=k%2?-1:1;want(k);want(k+1);want(k+2);delete pics[k-2];
+back(k-1,1);if(place(k)!==place(k-1)||!k)back(k,e);
+if(k&&e<1)print(k-1,1,1-e,side*60*e,-side*.018);
+print(k,q,Math.min(1,e*1.4),side*(1-e)*-W*.55,side*.018+side*(1-e)*.1);meter(k,q);return}
+const u=t-OPEN-list.length*SEC,q=ease(u/.8);back(list.length-1,1);
+if(u<.5&&list.length)print(list.length-1,1,1-u/.5,0,list.length%2?.018:-.018);
+g.globalAlpha=q;g.textAlign='center';const s=tall?1:.72,y0=tall?230:104;
+text(p>=100&&j?'Về đích rồi!':'Giỏi lắm!',W/2,y0,`${92*s}px ${SERIF}`,'#fff');
+text(demo?'Mỗi ngày một tấm, thành cả hành trình':`${days} ngày kiên trì tiết kiệm`,W/2,y0+64*s,`600 ${36*s}px ${SANS}`,'#ffe3b0');
+if(j&&!demo){const y=y0+(tall?120:62);g.drawImage(jar,W/2-JH*.7-(tall?0:10),y,JH*.7,JH);const b=JH*.62;g.drawImage(pig,W/2-10,y+JH*.93-b,b*200/176,b);
+text(`Hũ ${j.name}: ${Math.floor(p*q)}%`,W/2,y+JH+(tall?86:48),`${54*s}px ${SERIF}`,'#fff');
+if(o.cash)text(`${money(j.saved)} trên ${money(j.target)}`,W/2,y+JH+(tall?146:88),`600 ${34*s}px ${SANS}`,'#ffe3b0')}
+else g.drawImage(pig,W/2-PH*100/176,H-PH-(tall?330:120),PH*200/176,PH);
+text('Làm bằng PiggyGo',W/2,H-(tall?80:26),`${26*(tall?1:.85)}px ${SANS}`,'#ffd9c8');g.globalAlpha=1}
+return{c,total,frame}}
+
+function dropFilm(){if(!film)return;$('vplay').removeAttribute('src');$('vplay').load();URL.revokeObjectURL(film.url);film=null}
+function shoot(s,ctx,sound,tune){return new Promise((done,fail)=>{
+let rec=null,chunks=[],music=null,t=0,prev=0,id=0,over=false,lock=null;
+const wake=()=>{try{navigator.wakeLock.request('screen').then(l=>{if(over)l.release();else lock=l},()=>{})}catch(e){}};
+const finish=(ok,err)=>{if(over)return;over=true;cancelAnimationFrame(id);document.removeEventListener('visibilitychange',vis);stopFilm=null;if(lock)lock.release().catch(()=>{});
+const end=()=>err?fail(err):done(ok&&rec?new Blob(chunks,{type:rec.mimeType.split(';')[0]}):null);
+if(rec&&rec.state!=='inactive'){rec.onstop=end;rec.stop()}else end()};
+// Rời trang giữa chừng thì tạm dừng cả hình lẫn nhạc, quay lại là ghi tiếp
+const vis=()=>{if(document.hidden){cancelAnimationFrame(id);if(rec&&rec.state==='recording')rec.pause();if(ctx)ctx.suspend()}
+else{prev=0;if(ctx)ctx.resume();if(rec&&rec.state==='paused')rec.resume();wake();cancelAnimationFrame(id);id=requestAnimationFrame(step)}};
+const step=now=>{if(over)return;if(prev)t+=(now-prev)/1000;prev=now;
+if(t>=s.total)return finish(true);
+try{s.frame(t);if(music)music.fill(ctx.currentTime-music.t0)}catch(e){return finish(false,e)}
+$('vbar').value=t/s.total;id=requestAnimationFrame(step)};
+try{s.frame(0);
+if(window.MediaRecorder&&s.c.captureStream){const type=filmType(!!sound);if(type){const st=s.c.captureStream(30);if(sound)sound.stream.getAudioTracks().forEach(a=>st.addTrack(a));
+rec=new MediaRecorder(st,{mimeType:type,videoBitsPerSecond:4e6});rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onerror=e=>finish(false,e.error||e);rec.start(1000)}}
+if(ctx&&sound){const m=ctx.createGain();m.gain.value=.7;m.connect(sound);m.connect(ctx.destination);music=band(ctx,m,tune,s.total)}
+}catch(e){return finish(false,e)}
+stopFilm=()=>finish(false);document.addEventListener('visibilitychange',vis);wake();id=requestAnimationFrame(step)})}
+
+$('vmake').onclick=async()=>{if(filming)return;const o=vopt(),demo=journey().length<(data.vneed||7);let list=demo?[]:reel(o);if(!demo&&!list.length)return;
+filming=true;let ctx=null,sound=null,msg='';
+// Âm thanh phải mở ngay trong lúc bấm nút thì điện thoại mới cho phát
+if(o.tune)try{ctx=new(window.AudioContext||window.webkitAudioContext)();ctx.resume();sound=ctx.createMediaStreamDestination()}catch(e){ctx=sound=null}
+dropFilm();$('vdone').hidden=$('vplay').hidden=true;$('vmake').className='main';$('vopts').disabled=$('vneed').disabled=true;$('vmake').hidden=true;$('vrun').hidden=false;$('vbar').value=0;$('vstat').textContent='Đang chuẩn bị ảnh…';
+try{
+if(demo)for(const[i,t]of[[1,'Mang cơm nhà theo 🍱'],[3,'Gom tiền lẻ bỏ heo 🪙'],[4,'Tự nấu một bữa thay vì ăn ngoài 🍳']]){const im=await svgPic(VN.svg(i,'560 40 480 480'),600,600),q=document.createElement('canvas');q.width=q.height=600;q.getContext('2d').drawImage(im,0,0);list.push({src:q.toDataURL('image/jpeg',.85),task:t,day:iso(plus(list.length-2)),n:list.length+1})}
+const s=await stage(o,list,demo);s.c.hidden=false;s.c.scrollIntoView({block:'nearest',behavior:'smooth'});
+$('vstat').textContent=`Đang ghi video (${clip(s.total)}). Giữ trang này mở nhé.`;
+const blob=await shoot(s,ctx,sound,o.tune);
+if(blob&&blob.size){const ext=blob.type.includes('mp4')?'mp4':'webm',name=`PiggyGo-${demo?'video-mau':'hanh-trinh'}-${iso(today())}.${ext}`;
+film={url:URL.createObjectURL(blob),file:new File([blob],name,{type:blob.type})};
+const v=$('vplay');v.src=film.url;v.hidden=false;s.c.hidden=true;$('vdown').href=film.url;$('vdown').download=name;$('vdone').hidden=false;
+let can=false;try{can=!!navigator.canShare&&navigator.canShare({files:[film.file]})}catch(e){}$('vshare').hidden=!can;$('vdown').classList.toggle('go',!can);$('vmake').className='';
+msg=`Video đã xong (${(blob.size/1048576).toFixed(1).replace('.',',')} MB). ${can?'Bấm “Chia sẻ” để gửi cho bạn bè hoặc lưu vào thư viện ảnh.':'Bấm “Tải về máy” để lưu lại.'}${ext==='webm'?' Trình duyệt này chỉ tạo được file WebM, vài ứng dụng có thể không mở được. Dùng Chrome hoặc Safari bản mới sẽ ra file MP4.':''}`}
+else if(blob===null&&!window.MediaRecorder)msg='Trình duyệt này chỉ chiếu được, chưa ghi được video. Hãy cập nhật hoặc dùng Chrome, Safari bản mới.';
+else{s.c.hidden=true;msg='Đã dừng, chưa có video nào được lưu.'}
+}catch(e){$('movie').hidden=true;msg='Không tạo được video trên trình duyệt này. Hãy thử chọn “Không nhạc” hoặc dùng Chrome, Safari bản mới.'}
+if(ctx)ctx.close().catch(()=>{});
+filming=false;$('vopts').disabled=$('vneed').disabled=false;$('vmake').hidden=false;$('vrun').hidden=true;movieState();$('vstat').textContent=msg;if(film)$('vmake').textContent=demo?'Xem lại video mẫu':'Tạo lại video'};
+$('vstop').onclick=()=>{if(stopFilm)stopFilm()};
+$('vshare').onclick=async()=>{if(!film)return;try{await navigator.share({files:[film.file]})}catch(e){if(e.name!=='AbortError')$('vstat').textContent='Không mở được bảng chia sẻ. Hãy bấm “Tải về máy” rồi gửi file.'}};
 function view(i){seen=i;const x=shown[i];$('vimg').src=pic(x.img);$('vimg').alt='Minh chứng: '+x.task;$('vtask').textContent=x.task;$('vinfo').textContent=`${new Date(x.id).toLocaleString('vi-VN')} · Ảnh ${i+1}/${shown.length}`;$('vprev').disabled=i===0;$('vnext').disabled=i===shown.length-1}
 $('aday').onchange=album;$('aall').onclick=()=>{$('aday').value='';album()};
 $('vprev').onclick=()=>{if(seen>0)view(seen-1)};$('vnext').onclick=()=>{if(seen<shown.length-1)view(seen+1)};$('vclose').onclick=()=>$('view').close();
