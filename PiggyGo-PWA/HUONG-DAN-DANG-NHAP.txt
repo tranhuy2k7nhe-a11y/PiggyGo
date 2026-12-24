@@ -10,7 +10,8 @@ Web làm được gì sau khi bật:
 - Các hũ, lịch sử, huy hiệu và ảnh được lưu vào tài khoản, mở trên máy khác đăng nhập là thấy.
 - Không đăng nhập vẫn dùng bình thường như trước (dữ liệu nằm trên máy).
 - Mất mạng vẫn dùng được; có mạng lại thì tự đồng bộ.
-- Nếu máy và tài khoản có dữ liệu khác nhau, web hỏi bạn muốn giữ bản nào (có nút sao lưu trước).
+- Máy khác đang mở PiggyGo sẽ tự nhận thay đổi sau khoảng một giây, không phải tải lại trang.
+- Lần đầu đăng nhập trên máy đã có dữ liệu riêng, web hỏi bạn muốn gộp cả hai hay chỉ giữ một bản.
 - Đăng xuất sẽ xóa dữ liệu khỏi máy đó (dữ liệu vẫn còn trong tài khoản).
 - Có "Đổi mật khẩu" trong mục tài khoản (dành cho người đăng nhập bằng email + mật khẩu).
 - Có "Xóa tài khoản" để xóa vĩnh viễn tài khoản và dữ liệu trên đám mây.
@@ -131,6 +132,7 @@ GIỚI HẠN CẦN BIẾT
   Dùng cá nhân hoặc cho lớp học thì dư sức.
 - Ảnh được lưu trong Firestore (Cloud Storage cần gói trả phí). Mỗi ảnh phải nhỏ hơn khoảng 900 KB;
   ảnh PiggyGo đã tự nén nên thường chỉ vài trăm KB. Ảnh quá lớn sẽ chỉ còn trên máy đã chụp.
-- Hai thiết bị sửa cùng lúc: web không tự trộn, mà hỏi bạn giữ bản nào.
+- Hai thiết bị sửa cùng lúc: web tự gộp thay đổi của cả hai. Nếu cả hai sửa đúng một ô (ví dụ tên hũ)
+  thì giữ bản của máy đồng bộ sau.
 - Tài khoản và dữ liệu nằm trong dự án Firebase của bạn, chỉ bạn (chủ dự án) xem được trong Firebase
   Console. Đừng lưu thông tin nhạy cảm trong tên hũ hay ghi chú nếu cho người khác dùng.
