@@ -12,6 +12,7 @@ Web làm được gì sau khi bật:
 - Mất mạng vẫn dùng được; có mạng lại thì tự đồng bộ.
 - Nếu máy và tài khoản có dữ liệu khác nhau, web hỏi bạn muốn giữ bản nào (có nút sao lưu trước).
 - Đăng xuất sẽ xóa dữ liệu khỏi máy đó (dữ liệu vẫn còn trong tài khoản).
+- Có "Đổi mật khẩu" trong mục tài khoản (dành cho người đăng nhập bằng email + mật khẩu).
 - Có "Xóa tài khoản" để xóa vĩnh viễn tài khoản và dữ liệu trên đám mây.
 
 ----------------------------------------------------------------
