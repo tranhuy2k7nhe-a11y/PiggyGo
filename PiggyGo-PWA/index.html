@@ -80,6 +80,8 @@ input,select{font:inherit;width:100%;min-height:44px;padding:9px 12px;border-rad
 input[type=range]{padding:0;border:0;accent-color:var(--accent)}input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--accent);flex:none}
 label{display:grid;gap:5px;font-weight:600;margin-top:8px}progress{width:100%;height:12px;accent-color:var(--accent)}
 .pill{display:inline-block;border-radius:99px;padding:3px 14px;background:var(--soft);font-weight:700}
+#upd{position:fixed;z-index:15;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));width:max-content;max-width:calc(100% - 24px);display:flex;border-radius:12px;background:var(--gold);box-shadow:0 6px 24px #2a080866}
+#upd button{background:none;border-color:transparent;color:#3a1206}#upd button:focus-visible{outline-color:#3a1206;outline-offset:-4px}#updgo{text-align:left}#updx{flex:none;width:44px;padding:0}
 dialog{border:0;border-radius:16px;background:var(--card);color:var(--fg);width:min(460px,calc(100% - 32px));padding:24px}dialog:not([open]){display:none}dialog::backdrop{background:#2a0808b3}form{display:grid;gap:10px}
 dialog.center[open]{text-align:center;display:block}#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
 button[aria-pressed="true"]:not(.jarbtn):not([data-tab]){background:var(--accent);color:var(--on);border-color:var(--accent)}
@@ -161,6 +163,7 @@ header h1{font-size:1.45rem}header .hbtns button{padding-inline:12px;font-size:.
 <div class="row" style="justify-content:flex-start"><button id="bexp">Xuất dữ liệu</button><button id="bimp">Nhập dữ liệu</button></div>
 <input id="bfile" type="file" accept="application/json,.json" hidden><p class="muted" id="bmsg" role="status"></p></section></div>
 </main>
+<div id="updbox" role="status"><div id="upd" hidden><button id="updgo">Đã có bản mới, bấm để cập nhật</button><button id="updx" aria-label="Để sau">✕</button></div></div>
 <dialog id="acct" aria-label="Tài khoản"></dialog>
 <dialog id="guide" class="center"><div style="font-size:3.5rem" id="gico"></div><h2 id="ghead"></h2><p id="gtext"></p><div class="row" style="justify-content:center"><button id="gskip">Bỏ qua</button><button class="main" id="gnext">Tiếp</button></div></dialog>
 <dialog id="brag" class="center"><div class="trophy" id="bragbody"></div><p class="muted">Chụp màn hình để khoe bạn bè nhé.</p><button class="main" id="bclose">Đóng</button></dialog>
@@ -948,7 +951,16 @@ addEventListener('online',()=>{if(!started){if(meta().email)start()}else sync()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&user&&Date.now()-lastSync>30000)sync()});
 paint();if(meta().email)start(); // khách chưa đăng nhập thì chưa tải thư viện Firebase
 })();
-if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
+const sw=navigator.serviceWorker;let had=!!sw.controller,checked=Date.now(); // lần đầu vào web thì chưa có bản cũ nên không báo
+sw.addEventListener('controllerchange',()=>{if(had)$('upd').hidden=false;had=true});
+$('updgo').onclick=()=>{$('updgo').textContent='Đang cập nhật…';location.reload()};
+$('updx').onclick=()=>{$('upd').hidden=true};
+sw.register('sw.js').then(reg=>{
+// App trên điện thoại thường chỉ được mở lại chứ không tải lại trang, nên tự hỏi bản mới, cách nhau ít nhất 10 phút.
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-checked>600000){checked=Date.now();reg.update().catch(()=>{})}});
+}).catch(()=>{});
+}
 render();
 </script>
 </body>
