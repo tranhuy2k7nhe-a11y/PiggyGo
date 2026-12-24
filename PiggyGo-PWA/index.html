@@ -31,6 +31,7 @@ header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding-block
 header h1{font-size:1.7rem;margin-right:auto}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 button{font:inherit;font-weight:600;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);padding:8px 16px;cursor:pointer}
+.btn{display:inline-flex;align-items:center;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);padding:8px 16px;font-weight:600;text-decoration:none}.btn:hover{border-color:var(--accent)}
 button:hover{border-color:var(--accent)}button:disabled{opacity:.6;cursor:default}
 button.main{background:var(--accent);border-color:var(--accent);color:var(--on)}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -119,7 +120,8 @@ header h1{font-size:1.45rem}header .hbtns button{padding-inline:12px;font-size:.
 <p class="muted" id="sample">Các hũ bên dưới là ví dụ để xem thử. Bạn có thể sửa hoặc xóa.</p>
 <div id="detail"></div>
 <div class="pad"><h2>Tất cả các hũ</h2><section class="card stats" id="stats"></section>
-<section class="card"><h3>Nhắc tiết kiệm</h3><div class="row" style="justify-content:flex-start;margin:8px 0"><label for="rtime" style="margin:0">Giờ nhắc</label><input id="rtime" type="time" style="width:auto"><button class="main" id="rbtn">Bật nhắc</button><button id="rtest">Thử ngay</button></div><p class="muted" id="rstat" aria-live="polite"></p></section></div>
+<section class="card"><h3>Nhắc tiết kiệm</h3><div class="row" style="justify-content:flex-start;margin:8px 0"><label for="rtime" style="margin:0">Giờ nhắc</label><input id="rtime" type="time" style="width:auto"><button class="main" id="rbtn">Bật nhắc</button><button id="rtest">Thử ngay</button></div><p class="muted" id="rstat" aria-live="polite"></p>
+<h3 style="margin-top:18px">Nhắc cả khi không mở app</h3><p class="muted">Thêm lời nhắc hằng ngày vào lịch của điện thoại, lịch sẽ tự báo dù PiggyGo đang đóng.</p><div class="row" style="justify-content:flex-start;margin:8px 0"><a class="btn" id="rgcal" target="_blank" rel="noopener">Thêm vào Google Lịch</a><button id="rics">Tải tệp lịch (iPhone)</button></div><p class="muted" id="rcal" role="status">Nếu sau này đổi giờ nhắc, hãy xóa lời nhắc cũ trong lịch rồi thêm lại.</p></section></div>
 </div>
 <div id="t-viet" class="stack" hidden>
 <section class="band tre"><div><h2>Bỏ ống tre mỗi ngày</h2><p id="ltext" aria-live="polite"></p><button class="main" id="lget" hidden>Bỏ vào hũ đang chọn</button><p class="muted" id="lwait" hidden></p></div><div id="tubes"></div></section>
@@ -406,10 +408,26 @@ const MEMES=[
 let last=-1;
 function meme(){let i;do{i=Math.floor(Math.random()*MEMES.length)}while(i===last);last=i;return MEMES[i]}
 
-// Nhắc tiết kiệm: chỉ chạy khi trang đang mở
+// Nhắc tiết kiệm: thông báo của web chỉ chạy khi trang đang mở, còn lịch điện thoại nhắc được cả khi đóng
 const rm=()=>data.remind||(data.remind={on:false,time:'20:00',done:''});
 const hm=()=>new Date().toTimeString().slice(0,5);
-function status(){const r=rm();$('rstat').textContent=r.on?`Đang bật: nhắc lúc ${r.time} mỗi ngày. Nhớ để trang này mở.`:'Đang tắt.';$('rbtn').textContent=r.on?'Tắt nhắc':'Bật nhắc'}
+const canNote=()=>'Notification' in window&&'serviceWorker' in navigator;
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function noteHint(){
+if(!canNote())return isIOS?' Trên iPhone, hãy bấm Chia sẻ, chọn “Thêm vào MH chính” rồi mở PiggyGo từ đó để nhận thông báo.':' Trình duyệt này không hỗ trợ thông báo.';
+if(Notification.permission==='denied')return ' Thông báo đang bị chặn, hãy cho phép PiggyGo trong phần cài đặt thông báo của điện thoại hoặc trình duyệt.';
+return Notification.permission==='granted'?' Thông báo đã được cho phép.':' Hãy cho phép thông báo khi được hỏi.'}
+function status(){const r=rm();$('rstat').textContent=r.on?`Đang bật: nhắc lúc ${r.time} mỗi ngày khi PiggyGo đang mở.`+noteHint():'Đang tắt.';$('rbtn').textContent=r.on?'Tắt nhắc':'Bật nhắc';$('rgcal').href=gcalURL()}
+async function askNote(){try{if(canNote()&&Notification.permission==='default')await Notification.requestPermission()}catch(e){}status()}
+// Chrome trên Android không cho dùng new Notification(), phải gửi qua service worker
+async function notify(t){try{if(!canNote()||Notification.permission!=='granted')return;const g=await navigator.serviceWorker.ready;await g.showNotification('PiggyGo: đến giờ tiết kiệm!',{body:t,icon:'icons/icon-192.png',tag:'piggygo-nhac',renotify:true,lang:'vi',vibrate:[200,100,200]})}catch(e){}}
+// Lời nhắc hằng ngày trong lịch, bắt đầu từ lần tới giờ nhắc kế tiếp
+const CAL={t:'🐷 Đến giờ cho heo ăn',d:'Mở PiggyGo và bỏ tiền vào hũ: '};
+const appURL=()=>location.origin+location.pathname;
+function calSpan(){const t=rm().time,d=hm()>=t?plus(1):today(),[h,m]=t.split(':');d.setHours(+h,+m);const f=x=>iso(x).replace(/-/g,'')+'T'+x.toTimeString().slice(0,8).replace(/:/g,'');return[f(d),f(new Date(+d+6e5))]}
+function gcalURL(){const q=new URLSearchParams({action:'TEMPLATE',text:CAL.t,details:CAL.d+appURL(),dates:calSpan().join('/'),recur:'RRULE:FREQ=DAILY'});try{q.set('ctz',Intl.DateTimeFormat().resolvedOptions().timeZone)}catch(e){}return 'https://calendar.google.com/calendar/render?'+q}
+function icsText(){const[a,b]=calSpan(),now=new Date().toISOString().replace(/[-:]|\.\d+/g,'');
+return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//PiggyGo//Nhac tiet kiem//VI','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VEVENT','UID:nhac-hang-ngay@piggygo','DTSTAMP:'+now,'DTSTART:'+a,'DTEND:'+b,'RRULE:FREQ=DAILY','SUMMARY:'+CAL.t,'DESCRIPTION:'+CAL.d,' '+appURL(),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+CAL.t,'TRIGGER:PT0S','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n')}
 function beep(){try{const a=new AudioContext();[0,.18,.36].forEach((t,i)=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=[660,880,990][i];g.gain.value=.12;o.connect(g);g.connect(a.destination);o.start(a.currentTime+t);o.stop(a.currentTime+t+.14)})}catch(e){}}
 const SAVE=[
 ['💸','Lương về chưa kịp chào, tiền đã vội đi.'],
@@ -424,14 +442,15 @@ const SAVE=[
 ['🌱','Hôm nay một đồng, mai sau một đống.']];
 let lastSave=-1;
 function saveMeme(){let i;do{i=Math.floor(Math.random()*SAVE.length)}while(i===lastSave);lastSave=i;return SAVE[i]}
-function remindNow(){const t=meme();$('pico').textContent='🐷⏰';$('phead').textContent='Đến giờ tiết kiệm rồi!';$('pok').textContent='Tui nhớ rồi';$('pmore').hidden=true;$('ptext').textContent=t;if(!$('pop').open)$('pop').showModal();beep();
-try{if(window.Notification&&Notification.permission==='granted')new Notification('PiggyGo: đến giờ tiết kiệm!',{body:t})}catch(e){}}
+function remindNow(){const t=meme();$('pico').textContent='🐷⏰';$('phead').textContent='Đến giờ tiết kiệm rồi!';$('pok').textContent='Tui nhớ rồi';$('pmore').hidden=true;$('ptext').textContent=t;if(!$('pop').open)$('pop').showModal();beep();notify(t)}
 function tick(){const r=rm(),d=iso(new Date());if(r.on&&r.done!==d&&hm()>=r.time){r.done=d;save();remindNow()}}
 function arm(){const r=rm();r.done=hm()>=r.time?iso(new Date()):'';save();status()}
 $('rtime').value=rm().time;
 $('rtime').onchange=e=>{if(!e.target.value)return;rm().time=e.target.value;arm()};
-$('rbtn').onclick=()=>{const r=rm();r.on=!r.on;arm();if(r.on)try{const q=window.Notification&&Notification.requestPermission();if(q)q.catch(()=>{})}catch(e){}};
-$('rtest').onclick=remindNow;
+$('rbtn').onclick=()=>{const r=rm();r.on=!r.on;arm();if(r.on)askNote()};
+$('rtest').onclick=async()=>{await askNote();remindNow()};
+$('rgcal').onclick=()=>{$('rgcal').href=gcalURL();$('rcal').textContent='Trong Google Lịch, đặt thông báo là “Vào lúc diễn ra sự kiện” rồi bấm Lưu. Nếu đổi giờ nhắc, hãy xóa lời nhắc cũ rồi thêm lại.'};
+$('rics').onclick=()=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([icsText()],{type:'text/calendar;charset=utf-8'}));a.href=u;a.download='PiggyGo-nhac.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);$('rcal').textContent='Mở tệp PiggyGo-nhac.ics rồi chọn Thêm vào lịch. Nếu đổi giờ nhắc, hãy xóa lời nhắc cũ rồi thêm lại.'};
 function showSave(){const[i,t]=saveMeme();$('pico').textContent=i;$('phead').textContent='Giỏi lắm! Tặng bạn một câu';$('ptext').textContent=t;$('pok').textContent='Đóng';$('pmore').hidden=false}
 $('pok').onclick=()=>{if($('pok').textContent==='Đóng')$('pop').close();else{showSave();confetti()}};
 $('pmore').onclick=showSave;
