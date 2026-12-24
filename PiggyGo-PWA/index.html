@@ -110,7 +110,8 @@ body{min-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset
 .ccalbox{align-self:start}.cweek,#ccal{display:grid;grid-template-columns:repeat(7,1fr)}.cweek span{text-align:center;color:var(--muted);font-size:.85rem;font-weight:600;padding-bottom:6px}
 #ccal{border:solid var(--line);border-width:1px 0 0 1px}#ccal>*{border:solid var(--line);border-width:0 1px 1px 0;border-radius:0;min-height:64px}#ccal button{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:3px 4px;background:none;font-weight:500;font-size:.85rem;line-height:1.35;text-align:left}#ccal button:hover{background:var(--soft)}#ccal button:focus-visible{outline-offset:-3px}
 #ccal small{font-size:.75rem;font-weight:600;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}#ccal .now{color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:3px}#ccal button[aria-pressed="true"]{background:var(--soft);color:var(--fg);box-shadow:inset 0 0 0 2px var(--accent)}
-.vin{color:var(--leaf)}.vout{color:var(--accent)}#csum{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:8px;margin-top:14px;text-align:center}#csum b{display:block;font-variant-numeric:tabular-nums}
+#ccal .cd{display:flex;justify-content:space-between;align-items:baseline;gap:2px}#ccal .cd i{font-style:normal;font-size:.72rem;color:var(--muted);white-space:nowrap}#ccal .cd .ram{color:var(--fg);font-weight:700}
+.vin{color:var(--leaf)}.vout{color:var(--accent)}#csum{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:14px;text-align:center}#csum div{min-width:max-content}#clist .day span{white-space:nowrap}@media (max-width:359px){#csum b,#clist .day{font-size:.88rem}}#csum b{display:block;font-variant-numeric:tabular-nums}
 .ctotal{font-size:clamp(1.9rem,5vw,2.6rem);font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}#cmeter{background:var(--soft)}#cmeter i{background:var(--accent)}#cwarn{margin:12px 0}
 #clist .day{display:flex;justify-content:space-between;gap:12px;align-items:baseline;font:600 1rem "Be Vietnam Pro",system-ui,sans-serif;background:var(--soft);border-radius:8px;padding:6px 10px;margin:14px 0 0}#clist ul{margin:0}#clist li{padding:0}.citem{display:flex;gap:12px;align-items:center;width:100%;min-height:52px;padding:8px 10px;border:0;background:none;color:var(--fg);text-align:left;font-weight:500}#clist button.citem:hover{background:var(--soft)}.citem .muted{overflow-wrap:anywhere}
 #cby{margin-top:10px}#cby button{display:grid;grid-template-columns:1fr auto;gap:4px 12px;width:100%;padding:10px 0;border:0;border-radius:10px;background:none;text-align:left}#cby button:hover{background:var(--soft)}
@@ -118,7 +119,7 @@ body{min-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset
 #cbars{display:grid;grid-template-columns:repeat(6,1fr);margin-top:14px}#cbars button{display:grid;grid-template-rows:auto 150px auto;justify-items:center;gap:6px;padding:4px 0;border:0;background:none;color:var(--muted);font-weight:500;font-size:.9rem}#cbars button:hover{background:var(--soft)}
 #cbars button[aria-pressed="true"]{background:none;color:var(--fg);font-weight:700}#cbars span{align-self:end;width:min(24px,60%);min-height:2px;border-radius:4px 4px 0 0;background:var(--glass)}#cbars button[aria-pressed="true"] span{background:var(--accent)}
 #c-bao.tin #cby i,#c-bao.tin #cbars [aria-pressed="true"] span{background:var(--leaf)}#cdlist li,.cnew{display:grid;grid-template-columns:66px 1fr auto;gap:8px;align-items:center}#cdlist{max-height:46vh;overflow-y:auto;margin-bottom:12px}
-@media (max-width:860px){.cform{grid-template-columns:minmax(0,1fr)}}@media (max-width:520px){.card.ccalbox{padding:12px 8px}#ccal button{padding-inline:2px}#ccal small{letter-spacing:-.02em}.seg button{font-size:.88rem;padding-inline:2px}}
+@media (max-width:860px){.cform{grid-template-columns:minmax(0,1fr)}}@media (max-width:520px){.card.ccalbox{padding:12px 8px}#ccal button{padding-inline:2px}#ccal small{letter-spacing:-.02em}.seg button{font-size:.88rem;padding-inline:2px}}@media (max-width:359px){.card.ccalbox{padding-inline:4px}#ccal small,#ccal .cd i{font-size:.64rem;letter-spacing:-.03em}#ccal .cd{gap:0}#ccal button{padding-inline:1px}.seg button{font-size:.78rem}}
 /* Mục Nếp Việt, chuyến xuyên Việt */
 .tform{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;align-items:end}.tform .main{margin-top:14px}
 .list{list-style:none;margin:14px 0 0;padding:0}.list li{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.list label{display:flex;flex:1;gap:12px;align-items:center;margin:0;font-weight:500;min-height:44px}.list .g{flex:1}.list b{white-space:nowrap;font-variant-numeric:tabular-nums}.list button{padding:6px 12px}.list .done span{text-decoration:line-through;color:var(--muted)}
@@ -159,8 +160,8 @@ header h1{font-size:1.45rem}header .hbtns button{padding-inline:12px;font-size:.
 <div><p class="clabel" id="ccl">Danh mục</p><div id="ccats" role="group" aria-labelledby="ccl"></div></div></div>
 <button class="main" id="cgo">Nhập khoản chi</button><div class="row" id="cedit" hidden><button type="button" id="cback">Không sửa nữa</button><button type="button" id="cdel">Xóa khoản này</button></div></form><p class="muted" id="cmsg" role="status"></p></section>
 <div class="row cnav" id="cnav" hidden><button id="cprev" aria-label="Tháng trước">‹</button><h2 id="cmonth" aria-live="polite"></h2><button id="cnext" aria-label="Tháng sau">›</button></div>
-<div class="split" id="c-lich" hidden><section class="card ccalbox"><div class="cweek" aria-hidden="true"><span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span></div><div id="ccal"></div><div id="csum"></div></section>
-<section class="card"><div class="row"><h3 id="clhead"></h3><button id="call" hidden>Xem cả tháng</button></div><div id="clist"></div></section></div>
+<div class="split" id="c-lich" hidden><section class="card ccalbox"><div class="cweek" aria-hidden="true"><span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span></div><div id="ccal"></div><p class="muted" style="margin-top:8px;font-size:.85rem">Số nhỏ ở góc phải là ngày âm lịch, mùng 1 và rằm được tô đậm.</p><div id="csum"></div></section>
+<section class="card"><div class="row" style="flex-wrap:nowrap"><div><h3 id="clhead"></h3><p class="muted" id="clam" hidden></p></div><button id="call" style="flex:none" hidden>Cả tháng</button></div><div id="clist"></div></section></div>
 <div class="cols" id="c-bao" hidden><section class="card"><div class="seg two" id="crtype" role="group" aria-label="Loại báo cáo"><button data-ct="out">Tiền chi</button><button data-ct="in">Tiền thu</button></div><div class="ctotal" id="ctotal"></div><p class="muted" id="ccmp"></p><div id="cby"></div></section>
 <section class="card"><h3>So sánh 6 tháng</h3><p class="muted">Bấm vào một cột để xem tháng đó.</p><div id="cbars"></div></section></div>
 <section class="card" id="c-ngan" hidden><p class="muted">Đã chi trong tháng</p><div class="ctotal" id="cspent"></div><div class="meter" id="cmeter" hidden><i></i></div><p class="msg" id="cwarn" role="status" hidden></p>
@@ -884,15 +885,35 @@ $('calab').textContent=`Tiền ${w} (đ)`;$('cgo').textContent=cEdit?'Lưu thay 
 $('ccats').innerHTML=l.map(c=>`<button type="button" data-cat="${esc(c.k)}" aria-pressed="${c.k===cCat[cType]}"><span aria-hidden="true">${esc(c.i)}</span>${esc(c.n)}</button>`).join('')+'<button type="button" id="cmore">Sửa/Thêm ›</button>';dayLab()}
 function dayLab(){const d=$('cdate').value;$('cdlab').textContent=d?`Ngày (${d===iso(today())?'hôm nay, ':''}${thu(d)})`:'Ngày';$('cdnext').disabled=!d||d>=iso(today())}
 
+/* Đổi ngày dương sang âm lịch Việt Nam (UTC+7) theo thuật toán của Hồ Ngọc Đức: tìm điểm sóc và trung khí. */
+const lunar=(()=>{const{floor:F,sin,PI}=Math,R=PI/180,memo={};
+const jd=(y,m,d)=>Math.round(Date.UTC(y,m-1,d)/864e5)+2440588;
+const moon=k=>{const T=k/1236.85,T2=T*T,T3=T2*T,M=(359.2242+29.10535608*k-.0000333*T2-.00000347*T3)*R,N=(306.0253+385.81691806*k+.0107306*T2+.00001236*T3)*R,f=(21.2964+390.67050646*k-.0016528*T2-.00000239*T3)*R;
+const c=(.1734-.000393*T)*sin(M)+.0021*sin(2*M)-.4068*sin(N)+.0161*sin(2*N)-.0004*sin(3*N)+.0104*sin(2*f)-.0051*sin(M+N)-.0074*sin(M-N)+.0004*sin(2*f+M)-.0004*sin(2*f-M)-.0006*sin(2*f+N)+.001*sin(2*f-N)+.0005*sin(2*N+M);
+return F(2415020.75933+29.53058868*k+.0001178*T2-.000000155*T3+.00033*sin((166.56+132.87*T-.009173*T2)*R)+c-(-.000278+.000265*T+.000262*T2)+.5+7/24)};
+const sun=n=>{const T=(n-2451545.5-7/24)/36525,T2=T*T,M=(357.5291+35999.0503*T-.0001559*T2-.00000048*T*T2)*R;
+const L=(280.46645+36000.76983*T+.0003032*T2+(1.9146-.004817*T-.000014*T2)*sin(M)+(.019993-.000101*T)*sin(2*M)+.00029*sin(3*M))/360;return F((L-F(L))*12)};
+const m11=y=>memo[y]||(memo[y]=(()=>{const k=F((jd(y,12,31)-2415021)/29.530588853),n=moon(k);return sun(n)>=9?moon(k-1):n})());
+const leap=a=>{const k=F((a-2415021.076998695)/29.530588853+.5);let i=1,last,arc=sun(moon(k+1));do{last=arc;i++;arc=sun(moon(k+i))}while(arc!==last&&i<14);return i-1};
+return iso=>{const[y,m,d]=iso.split('-').map(Number),n=jd(y,m,d),k=F((n-2415021.076998695)/29.530588853);let s=moon(k+1);if(s>n)s=moon(k);
+let a=m11(y),b=a,ly;if(a>=s){ly=y;a=m11(y-1)}else{ly=y+1;b=m11(y+1)}
+const gap=F((s-a)/29);let lm=gap+11,nhuan=false;
+if(b-a>365){const l=leap(a);if(gap>=l){lm=gap+10;nhuan=gap===l}}
+if(lm>12)lm-=12;if(lm>=11&&gap<4)ly--;
+return{d:n-s+1,m:lm,y:ly,nhuan}}})();
+const canChi=y=>['Canh','Tân','Nhâm','Quý','Giáp','Ất','Bính','Đinh','Mậu','Kỷ'][y%10]+' '+['Thân','Dậu','Tuất','Hợi','Tý','Sửu','Dần','Mão','Thìn','Tỵ','Ngọ','Mùi'][y%12];
+const lunarText=l=>`${l.d===15?'Rằm':l.d<=10?'Mùng '+l.d:'Ngày '+l.d} tháng ${l.m===1?'Giêng':l.m===12?'Chạp':l.m}${l.nhuan?' nhuận':''} năm ${canChi(l.y)}`;
+
 function calendar(list){const[y,m]=cMon.split('-').map(Number),lead=(new Date(y,m-1,1).getDay()+6)%7,n=new Date(y,m,0).getDate(),t=iso(today());
 let h='<span></span>'.repeat(lead);
-for(let i=1;i<=n;i++){const d=`${cMon}-${String(i).padStart(2,'0')}`,l=list.filter(x=>x.d===d),a=addUp(only(l,'in')),b=addUp(only(l,'out'));
-h+=`<button data-day="${d}" aria-pressed="${d===cPick}" aria-label="${thu(d)} ngày ${i}${a?', thu '+money(a):''}${b?', chi '+money(b):''}"><span class="${d===t?'now':''}">${i}</span>${a?`<small class="vin">+${short(a)}</small>`:''}${b?`<small class="vout">−${short(b)}</small>`:''}</button>`}
+for(let i=1;i<=n;i++){const d=`${cMon}-${String(i).padStart(2,'0')}`,l=list.filter(x=>x.d===d),a=addUp(only(l,'in')),b=addUp(only(l,'out')),am=lunar(d);
+h+=`<button data-day="${d}" aria-pressed="${d===cPick}" aria-label="${thu(d)} ngày ${i}, âm lịch ${lunarText(am)}${a?', thu '+money(a):''}${b?', chi '+money(b):''}"><span class="cd"><span class="${d===t?'now':''}">${i}</span><i class="${am.d===1||am.d===15?'ram':''}">${am.d===1||i===1?am.d+'/'+am.m+(am.nhuan?'n':''):am.d}</i></span>${a?`<small class="vin">+${short(a)}</small>`:''}${b?`<small class="vout">−${short(b)}</small>`:''}</button>`}
 $('ccal').innerHTML=h+'<span></span>'.repeat((7-(lead+n)%7)%7);
 const a=addUp(only(list,'in')),b=addUp(only(list,'out'));
 $('csum').innerHTML=`<div><span class="muted">Thu nhập</span><b class="vin">${money(a)}</b></div><div><span class="muted">Chi tiêu</span><b class="vout">${money(b)}</b></div><div><span class="muted">Còn lại</span><b>${a||b?signed(a-b):money(0)}</b></div>`;
 const shown=list.filter(x=>(!cPick||x.d===cPick)&&(!cOnly||(kind(x)===cOnly.t&&x.cat===cOnly.k))).sort((p,q)=>q.d.localeCompare(p.d)||q.id-p.id),days=[...new Set(shown.map(x=>x.d))];
 $('clhead').textContent=cPick?`${thu(cPick)}, ${vnDate(cPick)}`:cOnly?catOf(cOnly.t,cOnly.k).n:'Các khoản trong tháng';$('call').hidden=!cPick&&!cOnly;
+$('clam').hidden=!cPick;$('clam').textContent=cPick?'Âm lịch: '+lunarText(lunar(cPick)):'';
 $('clist').innerHTML=days.map(d=>{const l=shown.filter(x=>x.d===d);return `<h4 class="day"><span>${vnDate(d)} (${thu(d)})</span><span>${signed(addUp(only(l,'in'))-addUp(only(l,'out')))}</span></h4><ul class="list">${l.map(x=>{const t=kind(x),c=catOf(t,x.cat),tag=x.gift?'div':'button';
 return `<li><${tag} class="citem" ${x.gift?'':`data-cx="${esc(x.id)}"`}><span aria-hidden="true">${esc(c.i)}</span><span class="g">${esc(c.n)}${x.note||x.gift?`<br><span class="muted">${esc(x.note||'')}${x.gift?' (sổ hiếu hỉ)':''}</span>`:''}</span><b class="${t==='in'?'vin':''}">${t==='in'?'+':'−'}${money(x.amt)}</b>${x.gift?'':'<span aria-hidden="true">›</span>'}</${tag}></li>`}).join('')}</ul>`}).join('')||`<p class="muted" style="margin-top:10px">Chưa có khoản nào ${cPick?'trong ngày này':'trong tháng này'}.</p>`;
 if(cPick&&cPick<=t)$('clist').innerHTML+='<button class="main" id="cadd" style="margin-top:14px">Nhập khoản cho ngày này</button>'}
