@@ -1,5 +1,5 @@
 // Đổi số phiên bản mỗi lần sửa web để máy người dùng nhận bản mới.
-const CACHE = 'piggygo-v4';
+const CACHE = 'piggygo-v5';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
@@ -26,4 +26,10 @@ self.addEventListener('fetch', e => {
     if (res.ok || res.type === 'opaque') { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
     return res;
   }).catch(() => e.request.mode === 'navigate' ? caches.match('./index.html') : Response.error())));
+});
+
+// Bấm vào thông báo thì quay lại PiggyGo đang mở, hoặc mở mới.
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window' }).then(list => list.length ? list[0].focus() : self.clients.openWindow('./index.html')));
 });
